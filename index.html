@@ -1,0 +1,3527 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>KodNest Premium Build System – Design System Shell</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      /* Color system */
+      --color-bg-page: #f7f6f3;
+      --color-bg-surface: #ffffff;
+      --color-border-subtle: #d4d0c7;
+      --color-border-strong: #b5b0a4;
+      --color-text-primary: #111111;
+      --color-text-muted: #5f5a52;
+
+      --color-accent: #8b0000;
+      --color-accent-soft-bg: #f3e4e4;
+      --color-accent-border: #6c0000;
+
+      --color-success: #3c6f4a;
+      --color-success-soft-bg: #e3f0e7;
+      --color-success-border: #2e5338;
+
+      --color-warning: #8a6110;
+      --color-warning-soft-bg: #f5ecd7;
+      --color-warning-border: #6b4a0c;
+
+      /* Typography */
+      --font-heading: "Georgia", "Times New Roman", serif;
+      --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+
+      /* Spacing scale */
+      --space-xs: 8px;
+      --space-s: 16px;
+      --space-m: 24px;
+      --space-l: 40px;
+      --space-xl: 64px;
+
+      /* Radius */
+      --radius-sm: 4px;
+      --radius-md: 8px;
+
+      /* Transitions */
+      --transition-fast: 180ms ease-in-out;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-body);
+      color: var(--color-text-primary);
+      background-color: var(--color-bg-page);
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-bar {
+      height: 56px;
+      border-bottom: 1px solid var(--color-border-subtle);
+      background-color: var(--color-bg-surface);
+    }
+
+    .top-bar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 var(--space-l);
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-m);
+    }
+
+    .top-bar-left,
+    .top-bar-center,
+    .top-bar-right {
+      display: flex;
+      align-items: center;
+    }
+
+    .top-bar-left {
+      flex: 1;
+    }
+
+    .top-bar-center {
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+
+    .top-bar-right {
+      justify-content: flex-end;
+      flex: 1;
+    }
+
+    .project-name {
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .progress-indicator {
+      font-size: 14px;
+      color: var(--color-text-muted);
+    }
+
+    .status-badge {
+      font-size: 14px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--color-border-subtle);
+      color: var(--color-text-muted);
+      background-color: transparent;
+    }
+
+    .status-badge.in-progress {
+      border-color: var(--color-accent-soft-bg);
+      background-color: var(--color-accent-soft-bg);
+      color: var(--color-accent);
+    }
+
+    .status-badge.shipped {
+      border-color: var(--color-success-soft-bg);
+      background-color: var(--color-success-soft-bg);
+      color: var(--color-success);
+    }
+
+    .page-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-l) var(--space-l) 0 var(--space-l);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .main-nav {
+      border-bottom: 1px solid var(--color-border-subtle);
+      background-color: var(--color-bg-surface);
+    }
+
+    .main-nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 var(--space-l);
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-m);
+    }
+
+    .nav-brand {
+      font-family: var(--font-heading);
+      font-size: 18px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: var(--space-m);
+    }
+
+    .nav-link {
+      position: relative;
+      font-size: 14px;
+      color: var(--color-text-muted);
+      text-decoration: none;
+      padding: 16px 0;
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 2px;
+      background-color: var(--color-accent);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform var(--transition-fast);
+    }
+
+    .nav-link.is-active {
+      color: var(--color-accent);
+    }
+
+    .nav-link.is-active::after {
+      transform: scaleX(1);
+    }
+
+    .nav-link:hover {
+      color: var(--color-accent);
+    }
+
+    .nav-toggle {
+      display: none;
+      border: none;
+      background: transparent;
+      padding: 8px;
+      cursor: pointer;
+    }
+
+    .nav-toggle-line {
+      display: block;
+      width: 18px;
+      height: 2px;
+      border-radius: 1px;
+      background-color: var(--color-text-primary);
+    }
+
+    .nav-toggle-line+.nav-toggle-line {
+      margin-top: 4px;
+    }
+
+    .context-header {
+      padding-bottom: var(--space-l);
+      border-bottom: 1px solid var(--color-border-subtle);
+    }
+
+    .context-title {
+      font-family: var(--font-heading);
+      font-size: 32px;
+      line-height: 1.3;
+      letter-spacing: 0.02em;
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .context-subtitle {
+      margin: 0;
+      max-width: 720px;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--color-text-muted);
+    }
+
+    .workspace-layout {
+      display: flex;
+      flex: 1;
+      gap: var(--space-m);
+      padding-top: var(--space-l);
+      padding-bottom: var(--space-l);
+    }
+
+    .primary-workspace {
+      flex: 7;
+      min-width: 0;
+    }
+
+    .secondary-panel {
+      flex: 3;
+      min-width: 0;
+    }
+
+    .card {
+      background-color: var(--color-bg-surface);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border-subtle);
+      padding: var(--space-m);
+    }
+
+    .card+.card {
+      margin-top: var(--space-m);
+    }
+
+    .card-title {
+      margin: 0 0 var(--space-xs) 0;
+      font-family: var(--font-heading);
+      font-size: 20px;
+      line-height: 1.4;
+    }
+
+    .card-subtitle {
+      margin: 0 0 var(--space-m) 0;
+      font-size: 14px;
+      color: var(--color-text-muted);
+    }
+
+    .job-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-s);
+      font-size: 14px;
+    }
+
+    .job-meta-item {
+      color: var(--color-text-muted);
+    }
+
+    .job-meta-highlight {
+      font-weight: 500;
+      color: var(--color-text-primary);
+    }
+
+    .job-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-m);
+      margin-bottom: var(--space-s);
+    }
+
+    .job-title-group {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .job-company {
+      font-size: 14px;
+      color: var(--color-text-muted);
+      margin-top: var(--space-xs);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--color-border-subtle);
+      font-size: 12px;
+      color: var(--color-text-muted);
+      background-color: var(--color-bg-page);
+    }
+
+    .badge-source {
+      border-color: var(--color-accent-border);
+      color: var(--color-accent);
+      background-color: var(--color-accent-soft-bg);
+    }
+
+    .badge-score-high {
+      border-color: var(--color-success-border);
+      color: var(--color-success);
+      background-color: var(--color-success-soft-bg);
+    }
+
+    .badge-score-medium {
+      border-color: var(--color-warning-border);
+      color: var(--color-warning);
+      background-color: var(--color-warning-soft-bg);
+    }
+
+    .badge-score-low {
+      border-color: var(--color-border-strong);
+      color: var(--color-text-primary);
+      background-color: var(--color-bg-page);
+    }
+
+    .badge-score-weak {
+      border-color: var(--color-border-subtle);
+      color: var(--color-text-muted);
+      background-color: var(--color-bg-surface);
+    }
+
+    .posted-label {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      margin-top: var(--space-xs);
+      text-align: right;
+    }
+
+    .job-footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-m);
+      margin-top: var(--space-m);
+    }
+
+    .job-footer-text {
+      font-size: 14px;
+      color: var(--color-text-muted);
+    }
+
+    .filter-card {
+      margin-bottom: var(--space-m);
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-m);
+      align-items: end;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .filter-label {
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    .filter-input {
+      font-family: var(--font-body);
+      font-size: 14px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border-subtle);
+      background-color: #ffffff;
+      color: var(--color-text-primary);
+      transition: border-color var(--transition-fast),
+        box-shadow var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .filter-input:focus {
+      outline: none;
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 1px var(--color-accent-soft-bg);
+    }
+
+    .filter-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-xs);
+      margin-top: var(--space-s);
+    }
+
+    .empty-state-text {
+      font-size: 14px;
+      color: var(--color-text-muted);
+    }
+
+    .skills-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-s);
+    }
+
+    .skill-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--color-border-subtle);
+      font-size: 12px;
+      background-color: var(--color-bg-page);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: rgba(0, 0, 0, 0.32);
+      padding: var(--space-m);
+      z-index: 40;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal {
+      max-width: 640px;
+      width: 100%;
+      background-color: var(--color-bg-surface);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border-subtle);
+      padding: var(--space-m);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-m);
+      margin-bottom: var(--space-m);
+    }
+
+    .modal-title {
+      font-family: var(--font-heading);
+      font-size: 20px;
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .modal-subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--color-text-muted);
+    }
+
+    .modal-body {
+      font-size: 14px;
+      color: var(--color-text-primary);
+      line-height: 1.6;
+    }
+
+    .modal-close {
+      margin-top: -4px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: var(--space-m);
+    }
+
+    .field-label {
+      font-size: 14px;
+      margin-bottom: var(--space-xs);
+    }
+
+    .field-helper {
+      font-size: 14px;
+      margin-top: var(--space-xs);
+      color: var(--color-text-muted);
+    }
+
+    .input,
+    .textarea {
+      font-family: var(--font-body);
+      font-size: 14px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border-subtle);
+      background-color: #ffffff;
+      color: var(--color-text-primary);
+      transition: border-color var(--transition-fast),
+        box-shadow var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .input:focus,
+    .textarea:focus {
+      outline: none;
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 1px var(--color-accent-soft-bg);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-m);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-family: var(--font-body);
+      font-weight: 500;
+      cursor: pointer;
+      background-color: transparent;
+      color: var(--color-accent);
+      transition: background-color var(--transition-fast),
+        color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .btn-primary {
+      background-color: var(--color-accent);
+      border-color: var(--color-accent-border);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--color-accent-border);
+    }
+
+    .btn-secondary {
+      border-color: var(--color-accent-border);
+      color: var(--color-accent);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--color-accent-soft-bg);
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      color: var(--color-accent);
+    }
+
+    .btn-ghost:hover {
+      color: var(--color-accent-border);
+    }
+
+    .secondary-panel .card {
+      position: sticky;
+      top: var(--space-l);
+    }
+
+    .secondary-heading {
+      font-family: var(--font-heading);
+      font-size: 18px;
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .secondary-body {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--color-text-muted);
+      margin: 0 0 var(--space-m) 0;
+      max-width: 720px;
+    }
+
+    .prompt-label {
+      font-size: 14px;
+      margin-bottom: var(--space-xs);
+    }
+
+    .prompt-box {
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border-subtle);
+      background-color: var(--color-bg-page);
+      padding: var(--space-s);
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--color-text-primary);
+    }
+
+    .prompt-box code {
+      font-family: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono",
+        "Courier New", monospace;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .proof-footer {
+      border-top: 1px solid var(--color-border-subtle);
+      background-color: var(--color-bg-surface);
+    }
+
+    .proof-footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-m) var(--space-l);
+    }
+
+    .proof-label {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: var(--space-s);
+      color: var(--color-text-muted);
+    }
+
+    .proof-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-m);
+    }
+
+    .proof-item {
+      min-width: 200px;
+      max-width: 260px;
+    }
+
+    .proof-checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-xs);
+    }
+
+    .checkbox {
+      width: 16px;
+      height: 16px;
+      border-radius: 2px;
+      border: 1px solid var(--color-border-strong);
+      background-color: #ffffff;
+    }
+
+    .proof-label-text {
+      font-size: 14px;
+    }
+
+    .proof-input {
+      width: 100%;
+    }
+
+    .proof-hint {
+      font-size: 12px;
+      margin-top: var(--space-xs);
+      color: var(--color-text-muted);
+    }
+
+    .inline-alert {
+      margin-top: var(--space-m);
+      padding: var(--space-s);
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--color-warning);
+      background-color: var(--color-warning-soft-bg);
+      font-size: 14px;
+      color: var(--color-text-primary);
+    }
+
+    .inline-alert strong {
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+
+    @media (max-width: 960px) {
+      .top-bar-inner {
+        padding: 0 var(--space-m);
+      }
+
+      .page-content {
+        padding: var(--space-m) var(--space-m) 0 var(--space-m);
+      }
+
+      .main-nav-inner {
+        padding: 0 var(--space-m);
+        flex-wrap: wrap;
+        height: auto;
+      }
+
+      .nav-toggle {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        margin-left: auto;
+      }
+
+      .nav-links {
+        display: none;
+        width: 100%;
+        padding-bottom: var(--space-s);
+        gap: var(--space-s);
+      }
+
+      .nav-links.is-open {
+        display: flex;
+        flex-wrap: wrap;
+      }
+
+      .nav-link {
+        padding: var(--space-xs) 0;
+      }
+
+      .filter-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .workspace-layout {
+        flex-direction: column;
+      }
+
+      .secondary-panel .card {
+        position: static;
+      }
+
+      .proof-items {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .top-bar-inner {
+        padding: 0 var(--space-s);
+      }
+
+      .page-content {
+        padding: var(--space-m) var(--space-s) 0 var(--space-s);
+      }
+
+      .filter-bar {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Tooltip Styles */
+    .checklist-item {
+      position: relative;
+    }
+
+    /* Ensure context for tooltip */
+    .checklist-tooltip-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #eee;
+      color: #666;
+      font-size: 11px;
+      font-weight: bold;
+      margin-left: 8px;
+      cursor: help;
+    }
+
+    .checklist-tooltip-content {
+      visibility: hidden;
+      opacity: 0;
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #333;
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      white-space: nowrap;
+      z-index: 10;
+      transition: opacity 0.2s;
+      pointer-events: none;
+      margin-bottom: 6px;
+    }
+
+    .checklist-tooltip-icon:hover+.checklist-tooltip-content {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .checklist-tooltip-content::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -4px;
+      border-width: 4px;
+      border-style: solid;
+      border-color: #333 transparent transparent transparent;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="top-bar-inner">
+        <div class="top-bar-left">
+          <div class="project-name">KodNest Premium Build System</div>
+        </div>
+        <div class="top-bar-center">
+          <div class="progress-indicator">Step 1 / 4</div>
+        </div>
+        <div class="top-bar-right">
+          <div class="status-badge">Not Started</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="page-main">
+      <div class="page-content">
+        <nav class="main-nav" aria-label="Job Notification Tracker navigation">
+          <div class="main-nav-inner">
+            <div class="nav-brand">Job Notification Tracker</div>
+            <button class="nav-toggle" type="button" aria-label="Toggle navigation menu">
+              <span class="nav-toggle-line"></span>
+              <span class="nav-toggle-line"></span>
+            </button>
+            <div class="nav-links">
+              <a href="/dashboard" class="nav-link" data-route="/dashboard">
+                Dashboard
+              </a>
+              <a href="/saved" class="nav-link" data-route="/saved">Saved</a>
+              <a href="/digest" class="nav-link" data-route="/digest">
+                Digest
+              </a>
+              <a href="/settings" class="nav-link" data-route="/settings">
+                Settings
+              </a>
+              <a href="/jt/proof" class="nav-link" data-route="/jt/proof">Proof</a>
+              <a href="/jt/07-test" class="nav-link" data-route="/jt/07-test"
+                style="color:var(--color-brand); font-weight:600;">Test</a>
+              <a href="/jt/08-ship" class="nav-link" data-route="/jt/08-ship"
+                style="color:#d9534f; font-weight:600;">Ship</a>
+            </div>
+          </div>
+        </nav>
+        <!-- Context Header -->
+        <section class="context-header" aria-labelledby="context-title">
+          <h1 id="context-title" class="context-title">
+            Stop Missing The Right Jobs.
+          </h1>
+          <p class="context-subtitle">
+            Precision-matched job discovery delivered daily at 9AM.
+          </p>
+        </section>
+
+        <!-- Primary Workspace + Secondary Panel -->
+        <section class="workspace-layout" aria-label="Workspace">
+          <!-- Primary Workspace -->
+          <div class="primary-workspace">
+          </div>
+
+          <!-- Secondary Panel -->
+          <aside class="secondary-panel" aria-label="Step guidance">
+            <div class="card">
+              <h2 class="secondary-heading">Guidance</h2>
+              <p class="secondary-body">
+                This panel will provide calm, step-by-step guidance and prompts
+                for each section of Job Notification Tracker in the next step.
+              </p>
+            </div>
+          </aside>
+        </section>
+      </div>
+    </main>
+
+    <!-- Proof Footer -->
+    <footer class="proof-footer" aria-label="Build proof checklist">
+      <div class="proof-footer-inner">
+        <div class="proof-label">Proof</div>
+        <div class="proof-items">
+          <div class="proof-item">
+            <div class="proof-checkbox-row">
+              <div class="checkbox" aria-hidden="true"></div>
+              <div class="proof-label-text">UI Built</div>
+            </div>
+            <div class="proof-input">
+              <input class="input" type="text" placeholder="Link to UI view or design file" />
+            </div>
+            <div class="proof-hint">
+              Add a stable link that demonstrates the current UI.
+            </div>
+          </div>
+
+          <div class="proof-item">
+            <div class="proof-checkbox-row">
+              <div class="checkbox" aria-hidden="true"></div>
+              <div class="proof-label-text">Logic Working</div>
+            </div>
+            <div class="proof-input">
+              <input class="input" type="text" placeholder="Notes or link to logic verification" />
+            </div>
+            <div class="proof-hint">
+              Reference where the core behaviour has been validated.
+            </div>
+          </div>
+
+          <div class="proof-item">
+            <div class="proof-checkbox-row">
+              <div class="checkbox" aria-hidden="true"></div>
+              <div class="proof-label-text">Test Passed</div>
+            </div>
+            <div class="proof-input">
+              <input class="input" type="text" placeholder="Test run, suite, or manual checklist" />
+            </div>
+            <div class="proof-hint">
+              Capture evidence that the experience behaves as expected.
+            </div>
+          </div>
+
+          <div class="proof-item">
+            <div class="proof-checkbox-row">
+              <div class="checkbox" aria-hidden="true"></div>
+              <div class="proof-label-text">Deployed</div>
+            </div>
+            <div class="proof-input">
+              <input class="input" type="text" placeholder="Production URL or release reference" />
+            </div>
+            <div class="proof-hint">
+              Point to where this change is live or staged.
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+  <div class="modal-backdrop" data-modal-backdrop hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="job-modal-title">
+      <div class="modal-header">
+        <div>
+          <h2 id="job-modal-title" class="modal-title"></h2>
+          <p class="modal-subtitle" data-modal-subtitle></p>
+        </div>
+        <button type="button" class="btn btn-ghost modal-close" data-modal-close aria-label="Close job details">
+          Close
+        </button>
+      </div>
+      <div class="modal-body" data-modal-body></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var JOB_DATA = [
+        {
+          id: 1,
+          title: "SDE Intern",
+          company: "Amazon India",
+          location: "Bengaluru",
+          mode: "Hybrid",
+          experience: "Fresher",
+          skills: ["Java", "Data Structures", "OOP", "AWS Basics"],
+          source: "LinkedIn",
+          postedDaysAgo: 1,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://www.amazon.jobs/en/jobs/intern-sde-bangalore-1",
+          description:
+            "Work with senior engineers on customer-facing features.\nContribute to code reviews, unit tests, and documentation.\nIdeal for final-year students with strong CS fundamentals.\nExposure to large-scale distributed systems in a mentoring environment.",
+        },
+        {
+          id: 2,
+          title: "Graduate Engineer Trainee",
+          company: "Infosys",
+          location: "Mysuru",
+          mode: "Onsite",
+          experience: "0-1",
+          skills: ["Java", "SQL", "Spring", "REST APIs"],
+          source: "Naukri",
+          postedDaysAgo: 3,
+          salaryRange: "3–5 LPA",
+          applyUrl: "https://careers.infosys.com/graduate-engineer-trainee",
+          description:
+            "Join the core delivery team working on enterprise projects.\nParticipate in structured training on full-stack Java development.\nShadow senior engineers during design and implementation discussions.\nSuitable for 2024/2025 graduates from CS/IT or related branches.",
+        },
+        {
+          id: 3,
+          title: "Frontend Intern",
+          company: "Flipkart",
+          location: "Bengaluru",
+          mode: "Hybrid",
+          experience: "Fresher",
+          skills: ["JavaScript", "React", "HTML", "CSS"],
+          source: "LinkedIn",
+          postedDaysAgo: 0,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://careers.flipkart.com/jobs/frontend-intern-2025",
+          description:
+            "Build and refine UI components used across the buyer experience.\nCollaborate with designers to translate Figma specs into responsive layouts.\nLearn production-grade tooling including Webpack, Jest, and internal libraries.\nIdeal for students with strong JavaScript fundamentals and curiosity for UX.",
+        },
+        {
+          id: 4,
+          title: "Junior Backend Developer",
+          company: "Razorpay",
+          location: "Bengaluru",
+          mode: "Hybrid",
+          experience: "1-3",
+          skills: ["Java", "Spring Boot", "Microservices", "PostgreSQL"],
+          source: "LinkedIn",
+          postedDaysAgo: 2,
+          salaryRange: "6–10 LPA",
+          applyUrl: "https://razorpay.com/careers/jobs/junior-backend-developer",
+          description:
+            "Work on payment APIs that power merchants across India.\nContribute to microservices handling high volume and low latency traffic.\nPartner with product and security teams on feature delivery.\nBest suited for developers with 1–2 years in Java backends.",
+        },
+        {
+          id: 5,
+          title: "React Developer (1-3)",
+          company: "Freshworks",
+          location: "Chennai",
+          mode: "Hybrid",
+          experience: "1-3",
+          skills: ["React", "TypeScript", "REST APIs", "Testing Library"],
+          source: "Naukri",
+          postedDaysAgo: 4,
+          salaryRange: "6–10 LPA",
+          applyUrl: "https://careers.freshworks.com/jobs/react-developer-1-3",
+          description:
+            "Own customer-facing modules in one of the Freshworks products.\nImplement accessible, well-tested UI flows with clear states.\nCollaborate closely with design and back-end teams.\nIdeal for engineers with a design-sensitive mindset and React experience.",
+        },
+        {
+          id: 6,
+          title: "Data Analyst Intern",
+          company: "Swiggy",
+          location: "Bengaluru",
+          mode: "Remote",
+          experience: "Fresher",
+          skills: ["SQL", "Excel", "Python", "Tableau"],
+          source: "LinkedIn",
+          postedDaysAgo: 5,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://careers.swiggy.com/jobs/data-analyst-intern-2025",
+          description:
+            "Support business teams with dashboards and ad-hoc analysis.\nWork with real order, delivery, and restaurant data under guidance.\nImprove data quality and documentation across existing reports.\nGood fit for final-year students comfortable with SQL and spreadsheets.",
+        },
+        {
+          id: 7,
+          title: "QA Intern",
+          company: "Capgemini",
+          location: "Pune",
+          mode: "Onsite",
+          experience: "Fresher",
+          skills: ["Manual Testing", "Test Cases", "JIRA"],
+          source: "Indeed",
+          postedDaysAgo: 7,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://www.capgemini.com/in-en/careers/qa-intern",
+          description:
+            "Assist QA teams in planning and executing test cycles.\nWrite clear test cases and document observed behaviours.\nLearn how enterprise releases are planned and validated.\nSuitable for candidates with attention to detail and basic SDLC knowledge.",
+        },
+        {
+          id: 8,
+          title: "Python Developer (Fresher)",
+          company: "Zoho",
+          location: "Chennai",
+          mode: "Onsite",
+          experience: "Fresher",
+          skills: ["Python", "Django", "REST APIs", "MySQL"],
+          source: "Zoho Careers",
+          postedDaysAgo: 1,
+          salaryRange: "3–5 LPA",
+          applyUrl: "https://careers.zohocorp.com/jobs/python-developer-fresher",
+          description:
+            "Build backend services for various Zoho products.\nFix bugs, write unit tests, and participate in code reviews.\nRotate across modules to understand different problem spaces.\nGreat for fresh graduates with solid Python and SQL fundamentals.",
+        },
+        {
+          id: 9,
+          title: "Java Developer (0-1)",
+          company: "TCS",
+          location: "Hyderabad",
+          mode: "Hybrid",
+          experience: "0-1",
+          skills: ["Java", "Spring", "Hibernate", "SQL"],
+          source: "Naukri",
+          postedDaysAgo: 6,
+          salaryRange: "3–5 LPA",
+          applyUrl: "https://ibegin.tcs.com/jobs/java-developer-0-1",
+          description:
+            "Join large scale transformation projects for global clients.\nImplement well-defined modules under guidance from senior developers.\nGain exposure to agile ceremonies and enterprise tooling.\nIdeal for 0–1 year engineers comfortable with Java and relational databases.",
+        },
+        {
+          id: 10,
+          title: "SDE Intern",
+          company: "CRED",
+          location: "Bengaluru",
+          mode: "Remote",
+          experience: "Fresher",
+          skills: ["Node.js", "TypeScript", "Microservices"],
+          source: "LinkedIn",
+          postedDaysAgo: 2,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://careers.cred.club/jobs/sde-intern-platform",
+          description:
+            "Work on internal tools and services that keep CRED running smoothly.\nPair with experienced engineers on design and implementation.\nContribute to metrics, logging, and reliability improvements.\nBest for interns who enjoy backend engineering and operational thinking.",
+        },
+        {
+          id: 11,
+          title: "Frontend Intern",
+          company: "PhonePe",
+          location: "Bengaluru",
+          mode: "Hybrid",
+          experience: "Fresher",
+          skills: ["React", "Redux", "JavaScript", "CSS"],
+          source: "LinkedIn",
+          postedDaysAgo: 3,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://careers.phonepe.com/jobs/frontend-intern",
+          description:
+            "Build reusable components for PhonePe’s consumer flows.\nEnsure designs work across devices, languages, and accessibility needs.\nCollaborate with designers and QA for smooth releases.\nRequires comfort with modern React and basic state management.",
+        },
+        {
+          id: 12,
+          title: "Junior Backend Developer",
+          company: "Juspay",
+          location: "Bengaluru",
+          mode: "Remote",
+          experience: "1-3",
+          skills: ["Java", "Kotlin", "Functional Programming"],
+          source: "Indeed",
+          postedDaysAgo: 4,
+          salaryRange: "6–10 LPA",
+          applyUrl: "https://juspay.in/careers/junior-backend-developer",
+          description:
+            "Help maintain payment flows used by millions of users.\nWork with a small, focused team on latency-sensitive services.\nParticipate in design discussions with strong emphasis on correctness.\nGreat for engineers who enjoy low-level details and reliability.",
+        },
+        {
+          id: 13,
+          title: "React Developer (1-3)",
+          company: "Paytm",
+          location: "Noida",
+          mode: "Hybrid",
+          experience: "1-3",
+          skills: ["React", "TypeScript", "Redux", "REST APIs"],
+          source: "Naukri",
+          postedDaysAgo: 5,
+          salaryRange: "6–10 LPA",
+          applyUrl: "https://paytm.com/careers/jobs/react-developer-web",
+          description:
+            "Work on Paytm web experiences across payments and commerce.\nImplement UI journeys with focus on performance and clarity.\nCollaborate with backend teams to define contracts and interfaces.\nIdeal for developers with prior production React experience.",
+        },
+        {
+          id: 14,
+          title: "Data Analyst Intern",
+          company: "Cognizant",
+          location: "Kolkata",
+          mode: "Onsite",
+          experience: "Fresher",
+          skills: ["SQL", "Power BI", "Excel"],
+          source: "Indeed",
+          postedDaysAgo: 8,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://careers.cognizant.com/jobs/data-analyst-intern",
+          description:
+            "Support client teams with reporting and KPI dashboards.\nHelp clean, transform, and validate incoming datasets.\nDocument metrics definitions and edge cases clearly.\nSuited for students who enjoy structured analysis and clear communication.",
+        },
+        {
+          id: 15,
+          title: "QA Intern",
+          company: "Wipro",
+          location: "Hyderabad",
+          mode: "Onsite",
+          experience: "Fresher",
+          skills: ["Manual Testing", "Automation Basics", "Selenium"],
+          source: "Naukri",
+          postedDaysAgo: 6,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://careers.wipro.com/jobs/qa-internship",
+          description:
+            "Contribute to end-to-end testing of web and mobile applications.\nLearn test automation frameworks under senior guidance.\nParticipate in defect triage and release sign-off discussions.\nGood entry role for candidates curious about quality engineering.",
+        },
+        {
+          id: 16,
+          title: "SDE Intern",
+          company: "Dell Technologies",
+          location: "Bengaluru",
+          mode: "Hybrid",
+          experience: "Fresher",
+          skills: ["C++", "Java", "Algorithms"],
+          source: "LinkedIn",
+          postedDaysAgo: 9,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://jobs.dell.com/intern-software-engineer",
+          description:
+            "Join the engineering team building enterprise storage software.\nImplement small features and automated tests for core modules.\nWork with mentors to understand legacy code and refactoring.\nIdeal for strong CS students comfortable with low-level concepts.",
+        },
+        {
+          id: 17,
+          title: "Graduate Engineer Trainee",
+          company: "Oracle India",
+          location: "Bengaluru",
+          mode: "Onsite",
+          experience: "0-1",
+          skills: ["Java", "SQL", "Cloud Basics"],
+          source: "LinkedIn",
+          postedDaysAgo: 2,
+          salaryRange: "3–5 LPA",
+          applyUrl: "https://careers.oracle.com/jobs/graduate-engineer-trainee",
+          description:
+            "Start your career in Oracle’s product development teams.\nRotate across modules in databases, middleware, or applications.\nGain structured training on coding standards and design patterns.\nGood fit for graduates with strong academic performance and curiosity.",
+        },
+        {
+          id: 18,
+          title: "Python Developer (Fresher)",
+          company: "Freshdesk Labs",
+          location: "Chennai",
+          mode: "Remote",
+          experience: "Fresher",
+          skills: ["Python", "Flask", "APIs", "Git"],
+          source: "Indeed",
+          postedDaysAgo: 3,
+          salaryRange: "3–5 LPA",
+          applyUrl: "https://jobs.freshdesklabs.com/python-developer-fresher",
+          description:
+            "Implement microservices that extend existing customer support tools.\nWork with senior developers to design clean, testable APIs.\nWrite integration tests and maintain developer documentation.\nSuited for freshers comfortable with Python and REST basics.",
+        },
+        {
+          id: 19,
+          title: "React Developer (1-3)",
+          company: "Zoho",
+          location: "Chennai",
+          mode: "Onsite",
+          experience: "1-3",
+          skills: ["React", "JavaScript", "HTML", "CSS"],
+          source: "Zoho Careers",
+          postedDaysAgo: 4,
+          salaryRange: "6–10 LPA",
+          applyUrl: "https://careers.zohocorp.com/react-developer",
+          description:
+            "Build UI for internal dashboards and customer-facing modules.\nWork within a design system to keep experiences consistent.\nHandle performance and state management with guidance.\nBest for developers who enjoy polishing user interfaces.",
+        },
+        {
+          id: 20,
+          title: "Junior Backend Developer",
+          company: "Growlytics",
+          location: "Pune",
+          mode: "Remote",
+          experience: "1-3",
+          skills: ["Node.js", "MongoDB", "REST APIs"],
+          source: "Indeed",
+          postedDaysAgo: 7,
+          salaryRange: "6–10 LPA",
+          applyUrl: "https://careers.growlytics.in/jobs/junior-backend-developer",
+          description:
+            "Develop APIs for analytics products used by SMB customers.\nCollaborate with frontend teams on contracts and pagination.\nImprove logging, monitoring, and error handling in existing services.\nIdeal for engineers with 1–2 years of Node.js experience.",
+        },
+        {
+          id: 21,
+          title: "SDE Intern",
+          company: "CRED",
+          location: "Remote - India",
+          mode: "Remote",
+          experience: "Fresher",
+          skills: ["Go", "Microservices", "gRPC"],
+          source: "LinkedIn",
+          postedDaysAgo: 1,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://careers.cred.club/jobs/sde-intern-core-services",
+          description:
+            "Contribute to services that power core CRED experiences.\nWork closely with mentors on design, implementation, and testing.\nLearn how observability and reliability are handled in production.\nGood for interns curious about backend infrastructure.",
+        },
+        {
+          id: 22,
+          title: "Graduate Engineer Trainee",
+          company: "Accenture India",
+          location: "Gurugram",
+          mode: "Hybrid",
+          experience: "0-1",
+          skills: ["Java", "Cloud Basics", "Agile"],
+          source: "Naukri",
+          postedDaysAgo: 5,
+          salaryRange: "3–5 LPA",
+          applyUrl: "https://www.accenture.com/in-en/careers/graduate-engineer",
+          description:
+            "Work on implementation projects for global clients.\nGain exposure to enterprise cloud migrations and integrations.\nParticipate in training on modern engineering practices.\nSuitable for early-career engineers open to learning across domains.",
+        },
+        {
+          id: 23,
+          title: "Frontend Intern",
+          company: "Razorpay",
+          location: "Bengaluru",
+          mode: "Hybrid",
+          experience: "Fresher",
+          skills: ["React", "Design Systems", "CSS"],
+          source: "LinkedIn",
+          postedDaysAgo: 2,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://razorpay.com/careers/jobs/frontend-intern-design-system",
+          description:
+            "Contribute to Razorpay’s internal design system components.\nEnsure components are accessible, responsive, and well-documented.\nCollaborate with multiple product teams adopting the system.\nGreat role for interns who care about consistency and detail.",
+        },
+        {
+          id: 24,
+          title: "Java Developer (0-1)",
+          company: "Capgemini",
+          location: "Mumbai",
+          mode: "Hybrid",
+          experience: "0-1",
+          skills: ["Java", "Spring Boot", "REST"],
+          source: "Indeed",
+          postedDaysAgo: 8,
+          salaryRange: "3–5 LPA",
+          applyUrl: "https://www.capgemini.com/in-en/careers/java-developer-junior",
+          description:
+            "Join project teams implementing Java microservices.\nWrite clean, maintainable code under senior supervision.\nParticipate in code reviews and backlog grooming.\nIdeal for recent graduates confident with Java basics.",
+        },
+        {
+          id: 25,
+          title: "React Developer (1-3)",
+          company: "PhonePe",
+          location: "Bengaluru",
+          mode: "Hybrid",
+          experience: "1-3",
+          skills: ["React", "Redux", "TypeScript"],
+          source: "LinkedIn",
+          postedDaysAgo: 6,
+          salaryRange: "10–18 LPA",
+          applyUrl: "https://careers.phonepe.com/jobs/react-developer-web",
+          description:
+            "Own critical journeys in PhonePe’s web experience.\nFocus on performance, reliability, and graceful error handling.\nCollaborate with backend teams on GraphQL and REST APIs.\nBest for engineers with proven React work in production.",
+        },
+        {
+          id: 26,
+          title: "Data Analyst Intern",
+          company: "Paytm",
+          location: "Noida",
+          mode: "Onsite",
+          experience: "Fresher",
+          skills: ["SQL", "Excel", "Python"],
+          source: "Indeed",
+          postedDaysAgo: 7,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://paytm.com/careers/jobs/data-analyst-intern",
+          description:
+            "Support product analytics with dashboards and experiments.\nWork on funnels, cohorts, and retention analyses.\nPresent findings in simple, decision-oriented formats.\nSuited for analytical candidates who enjoy numbers and storytelling.",
+        },
+        {
+          id: 27,
+          title: "QA Intern",
+          company: "SAP Labs India",
+          location: "Bengaluru",
+          mode: "Hybrid",
+          experience: "Fresher",
+          skills: ["Testing", "Automation Basics", "Java"],
+          source: "LinkedIn",
+          postedDaysAgo: 9,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://jobs.sap.com/job/bangalore-qa-intern",
+          description:
+            "Assist QA engineers on complex enterprise modules.\nContribute to test automation for regression scenarios.\nDocument test coverage and risk areas clearly.\nIdeal for students interested in quality and reliability at scale.",
+        },
+        {
+          id: 28,
+          title: "Python Developer (Fresher)",
+          company: "DataWeave Labs",
+          location: "Bengaluru",
+          mode: "Remote",
+          experience: "Fresher",
+          skills: ["Python", "Scraping", "APIs"],
+          source: "Naukri",
+          postedDaysAgo: 4,
+          salaryRange: "3–5 LPA",
+          applyUrl: "https://jobs.dataweave.com/python-developer-fresher",
+          description:
+            "Help build data pipelines from public and partner sources.\nHandle parsing, normalization, and quality checks.\nWork closely with senior developers on performance tuning.\nGood for freshers who enjoy solving messy data problems.",
+        },
+        {
+          id: 29,
+          title: "React Developer (1-3)",
+          company: "CRED",
+          location: "Bengaluru",
+          mode: "Hybrid",
+          experience: "1-3",
+          skills: ["React", "TypeScript", "Animations"],
+          source: "LinkedIn",
+          postedDaysAgo: 3,
+          salaryRange: "10–18 LPA",
+          applyUrl: "https://careers.cred.club/jobs/react-developer",
+          description:
+            "Build finely crafted interfaces for CRED members.\nCollaborate with brand and product design on new experiences.\nFocus on subtle micro-interactions and performance.\nSuited for engineers with strong visual and interaction sensibilities.",
+        },
+        {
+          id: 30,
+          title: "Junior Backend Developer",
+          company: "Juspay",
+          location: "Bengaluru",
+          mode: "Onsite",
+          experience: "3-5",
+          skills: ["Java", "Haskell", "Functional Programming"],
+          source: "LinkedIn",
+          postedDaysAgo: 10,
+          salaryRange: "10–18 LPA",
+          applyUrl: "https://juspay.in/careers/backend-developer-3-5",
+          description:
+            "Own critical payment flows and reliability features.\nParticipate deeply in design, review, and incident analysis.\nContribute to internal libraries and tooling.\nBest for engineers comfortable with functional programming concepts.",
+        },
+        {
+          id: 31,
+          title: "SDE Intern",
+          company: "Swiggy",
+          location: "Bengaluru",
+          mode: "Remote",
+          experience: "Fresher",
+          skills: ["Java", "Kotlin", "Android Basics"],
+          source: "LinkedIn",
+          postedDaysAgo: 0,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://careers.swiggy.com/jobs/android-sde-intern",
+          description:
+            "Support the consumer Android team with features and experiments.\nWrite clean, testable code under senior guidance.\nHelp improve performance and startup times.\nGreat entry role for mobile-focused students.",
+        },
+        {
+          id: 32,
+          title: "Graduate Engineer Trainee",
+          company: "IBM India",
+          location: "Pune",
+          mode: "Hybrid",
+          experience: "0-1",
+          skills: ["Java", "Cloud", "Kubernetes"],
+          source: "Naukri",
+          postedDaysAgo: 2,
+          salaryRange: "3–5 LPA",
+          applyUrl: "https://careers.ibm.com/job/graduate-engineer-trainee-pune",
+          description:
+            "Join IBM’s cloud and cognitive software teams.\nContribute to microservices and platform tooling.\nLearn from global teams working on cutting-edge products.\nSuitable for graduates eager to work on cloud-native stacks.",
+        },
+        {
+          id: 33,
+          title: "Frontend Intern",
+          company: "Codedge Labs",
+          location: "Remote - India",
+          mode: "Remote",
+          experience: "Fresher",
+          skills: ["React", "Next.js", "CSS Modules"],
+          source: "Indeed",
+          postedDaysAgo: 5,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://codedgelabs.in/careers/frontend-intern",
+          description:
+            "Build marketing and dashboard UIs for B2B SaaS products.\nWork directly with founders and designers on iterations.\nShip small, well-scoped improvements every week.\nIdeal for interns who enjoy fast feedback loops.",
+        },
+        {
+          id: 34,
+          title: "Data Analyst Intern",
+          company: "Razorpay",
+          location: "Bengaluru",
+          mode: "Hybrid",
+          experience: "Fresher",
+          skills: ["SQL", "Looker", "Python"],
+          source: "LinkedIn",
+          postedDaysAgo: 1,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://razorpay.com/careers/jobs/data-analyst-intern",
+          description:
+            "Help product and risk teams monitor key payment metrics.\nBuild dashboards that stay stable under high traffic.\nInvestigate anomalies with clear, written summaries.\nGreat role for analytically strong interns comfortable with SQL.",
+        },
+        {
+          id: 35,
+          title: "Java Developer (0-1)",
+          company: "Infosys",
+          location: "Hyderabad",
+          mode: "Onsite",
+          experience: "0-1",
+          skills: ["Java", "Spring Boot", "REST APIs"],
+          source: "Infosys Careers",
+          postedDaysAgo: 4,
+          salaryRange: "3–5 LPA",
+          applyUrl: "https://careers.infosys.com/java-developer-junior",
+          description:
+            "Work on modules for banking and telecom clients.\nContribute to enhancement and maintenance tickets.\nParticipate in daily stand-ups and status reporting.\nSuited for early-career engineers ready for structured environments.",
+        },
+        {
+          id: 36,
+          title: "React Developer (1-3)",
+          company: "CloudNest",
+          location: "Bengaluru",
+          mode: "Remote",
+          experience: "1-3",
+          skills: ["React", "TypeScript", "Storybook"],
+          source: "Naukri",
+          postedDaysAgo: 6,
+          salaryRange: "6–10 LPA",
+          applyUrl: "https://cloudnest.in/careers/react-developer",
+          description:
+            "Implement dashboards for cloud cost and usage visibility.\nWork within a design system and component library.\nFocus on clarity, responsiveness, and accessibility.\nBest for developers who enjoy structured UI work.",
+        },
+        {
+          id: 37,
+          title: "Python Developer (Fresher)",
+          company: "AnalytIQ",
+          location: "Gurugram",
+          mode: "Hybrid",
+          experience: "Fresher",
+          skills: ["Python", "Pandas", "APIs"],
+          source: "Indeed",
+          postedDaysAgo: 8,
+          salaryRange: "3–5 LPA",
+          applyUrl: "https://analytIQ.io/careers/python-developer-fresher",
+          description:
+            "Support data engineering pipelines and API integrations.\nWrite clean scripts and small services for ETL workloads.\nCollaborate with analysts on data quality improvements.\nGood for freshers excited by data-heavy workflows.",
+        },
+        {
+          id: 38,
+          title: "Junior Backend Developer",
+          company: "Paywave",
+          location: "Mumbai",
+          mode: "Onsite",
+          experience: "1-3",
+          skills: ["Node.js", "Express", "PostgreSQL"],
+          source: "Naukri",
+          postedDaysAgo: 3,
+          salaryRange: "6–10 LPA",
+          applyUrl: "https://paywave.in/careers/junior-backend-developer",
+          description:
+            "Build APIs for payment reconciliation and reporting.\nImplement background jobs with robust error handling.\nWork with DevOps on deployment and monitoring.\nIdeal for developers who value correctness and observability.",
+        },
+        {
+          id: 39,
+          title: "SDE Intern",
+          company: "Flipkart",
+          location: "Bengaluru",
+          mode: "Hybrid",
+          experience: "Fresher",
+          skills: ["Java", "Microservices", "Kafka"],
+          source: "LinkedIn",
+          postedDaysAgo: 9,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://careers.flipkart.com/jobs/sde-intern-platform",
+          description:
+            "Support core services that power marketplace operations.\nWrite small features and bug fixes with senior review.\nGain exposure to high-scale distributed systems.\nBest suited for strong CS students with interest in backend systems.",
+        },
+        {
+          id: 40,
+          title: "Graduate Engineer Trainee",
+          company: "Wipro",
+          location: "Chennai",
+          mode: "Onsite",
+          experience: "0-1",
+          skills: ["Java", "Testing", "SQL"],
+          source: "Indeed",
+          postedDaysAgo: 10,
+          salaryRange: "3–5 LPA",
+          applyUrl: "https://careers.wipro.com/jobs/graduate-engineer-trainee",
+          description:
+            "Be part of multi-year engagements for global clients.\nRotate across modules in development and testing.\nReceive training on tools, processes, and domain knowledge.\nSuited for graduates looking for breadth in the early career stage.",
+        },
+        {
+          id: 41,
+          title: "Frontend Intern",
+          company: "Zoho",
+          location: "Chennai",
+          mode: "Onsite",
+          experience: "Fresher",
+          skills: ["JavaScript", "UI Design Basics", "CSS"],
+          source: "Zoho Careers",
+          postedDaysAgo: 1,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://careers.zohocorp.com/frontend-intern",
+          description:
+            "Work on UI flows for new and existing Zoho modules.\nTranslate wireframes into responsive, accessible screens.\nCollaborate directly with product owners for feedback.\nIdeal for interns comfortable with raw JavaScript and CSS.",
+        },
+        {
+          id: 42,
+          title: "Data Analyst Intern",
+          company: "Freshworks",
+          location: "Chennai",
+          mode: "Hybrid",
+          experience: "Fresher",
+          skills: ["SQL", "Excel", "Dashboarding"],
+          source: "LinkedIn",
+          postedDaysAgo: 2,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://careers.freshworks.com/jobs/data-analyst-intern",
+          description:
+            "Help product teams understand usage and retention patterns.\nMaintain and refine existing dashboards as products evolve.\nDocument key definitions so teams can self-serve insights.\nSuited for interns with a structured, patient approach to data.",
+        },
+        {
+          id: 43,
+          title: "QA Intern",
+          company: "TCS",
+          location: "Kolkata",
+          mode: "Onsite",
+          experience: "Fresher",
+          skills: ["Manual Testing", "Test Documentation"],
+          source: "Naukri",
+          postedDaysAgo: 3,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://ibegin.tcs.com/jobs/qa-intern-kolkata",
+          description:
+            "Participate in testing cycles for large enterprise systems.\nExecute regression tests and log defects clearly.\nLearn how sign-offs work in regulated environments.\nGreat for detail-oriented graduates exploring QA as a career path.",
+        },
+        {
+          id: 44,
+          title: "Python Developer (Fresher)",
+          company: "Insightlytics",
+          location: "Bengaluru",
+          mode: "Remote",
+          experience: "Fresher",
+          skills: ["Python", "APIs", "PostgreSQL"],
+          source: "Indeed",
+          postedDaysAgo: 5,
+          salaryRange: "3–5 LPA",
+          applyUrl: "https://insightlytics.io/careers/python-developer",
+          description:
+            "Implement backend services for analytics-heavy web apps.\nWork on authentication, authorization, and basic reporting flows.\nWrite clear, concise documentation for endpoints.\nBest for freshers who like backend engineering and data.",
+        },
+        {
+          id: 45,
+          title: "React Developer (1-3)",
+          company: "Routify",
+          location: "Remote - India",
+          mode: "Remote",
+          experience: "1-3",
+          skills: ["React", "Hooks", "CSS-in-JS"],
+          source: "Naukri",
+          postedDaysAgo: 7,
+          salaryRange: "6–10 LPA",
+          applyUrl: "https://routify.app/careers/react-developer",
+          description:
+            "Build UI for logistics and routing dashboards.\nCollaborate regularly with customers on usability improvements.\nEnsure components remain simple, predictable, and tested.\nSuited for engineers who value clarity over complexity.",
+        },
+        {
+          id: 46,
+          title: "Junior Backend Developer",
+          company: "Paytm",
+          location: "Noida",
+          mode: "Hybrid",
+          experience: "1-3",
+          skills: ["Java", "Spring", "MySQL"],
+          source: "LinkedIn",
+          postedDaysAgo: 4,
+          salaryRange: "6–10 LPA",
+          applyUrl: "https://paytm.com/careers/jobs/junior-backend-developer",
+          description:
+            "Work on wallet and merchant APIs with clear SLAs.\nHandle enhancements and bug fixes with peer reviews.\nParticipate in on-call rotations with senior support.\nGood for engineers looking to deepen backend expertise.",
+        },
+        {
+          id: 47,
+          title: "SDE Intern",
+          company: "Amazon India",
+          location: "Hyderabad",
+          mode: "Hybrid",
+          experience: "Fresher",
+          skills: ["Java", "Data Structures", "Problem Solving"],
+          source: "LinkedIn",
+          postedDaysAgo: 6,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://www.amazon.jobs/en/jobs/intern-sde-hyderabad-2",
+          description:
+            "Join a feature team within Amazon’s customer experience group.\nWork on well-scoped tasks with strong code review culture.\nLearn how experiments and rollouts are managed safely.\nBest for interns with strong algorithmic skills.",
+        },
+        {
+          id: 48,
+          title: "Graduate Engineer Trainee",
+          company: "Cognizant",
+          location: "Chennai",
+          mode: "Onsite",
+          experience: "0-1",
+          skills: ["Java", "Testing", "Agile"],
+          source: "Indeed",
+          postedDaysAgo: 8,
+          salaryRange: "3–5 LPA",
+          applyUrl: "https://careers.cognizant.com/jobs/graduate-engineer-chennai",
+          description:
+            "Start in a blended development and testing role.\nBuild an understanding of client environments and constraints.\nReceive mentorship and structured training throughout the year.\nIdeal for graduates open to both coding and quality work.",
+        },
+        {
+          id: 49,
+          title: "Frontend Intern",
+          company: "PixelStack",
+          location: "Bengaluru",
+          mode: "Remote",
+          experience: "Fresher",
+          skills: ["React", "Figma", "CSS"],
+          source: "Indeed",
+          postedDaysAgo: 2,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://pixelstack.in/careers/frontend-intern",
+          description:
+            "Work on marketing sites and small web tools for clients.\nTranslate design tokens into robust components.\nIterate quickly based on feedback from project leads.\nBest for interns comfortable working in small, focused teams.",
+        },
+        {
+          id: 50,
+          title: "Data Analyst Intern",
+          company: "AnalytIQ",
+          location: "Gurugram",
+          mode: "Hybrid",
+          experience: "Fresher",
+          skills: ["SQL", "Python", "Dashboards"],
+          source: "Naukri",
+          postedDaysAgo: 5,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://analytIQ.io/careers/data-analyst-intern",
+          description:
+            "Assist with client-facing data projects across industries.\nPrepare datasets, validate results, and automate simple reports.\nDocument analysis approaches so they can be reused.\nIdeal for interns with a disciplined approach to experimentation.",
+        },
+        {
+          id: 51,
+          title: "QA Intern",
+          company: "Capgemini",
+          location: "Pune",
+          mode: "Hybrid",
+          experience: "Fresher",
+          skills: ["Manual Testing", "API Testing"],
+          source: "Indeed",
+          postedDaysAgo: 6,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://www.capgemini.com/in-en/careers/qa-internship-pune",
+          description:
+            "Support QA teams working on API-heavy backends.\nExecute test cases, capture logs, and raise detailed defects.\nGain understanding of how environments are managed.\nGood entry role for candidates interested in backend quality.",
+        },
+        {
+          id: 52,
+          title: "Python Developer (Fresher)",
+          company: "CloudNest",
+          location: "Bengaluru",
+          mode: "Remote",
+          experience: "Fresher",
+          skills: ["Python", "FastAPI", "SQL"],
+          source: "LinkedIn",
+          postedDaysAgo: 3,
+          salaryRange: "3–5 LPA",
+          applyUrl: "https://cloudnest.in/careers/python-developer-fresher",
+          description:
+            "Implement small microservices for billing and reporting.\nWork closely with senior devs on code quality and reviews.\nParticipate in incident reviews as an observer.\nSuited for freshers who want to grow into backend roles.",
+        },
+        {
+          id: 53,
+          title: "React Developer (1-3)",
+          company: "Freshworks",
+          location: "Chennai",
+          mode: "Hybrid",
+          experience: "1-3",
+          skills: ["React", "TypeScript", "Testing"],
+          source: "LinkedIn",
+          postedDaysAgo: 4,
+          salaryRange: "6–10 LPA",
+          applyUrl: "https://careers.freshworks.com/jobs/react-developer-ui",
+          description:
+            "Work within an established design language across Freshworks products.\nContribute to UI stability and regression safety via tests.\nCollaborate with PMs and designers on small, scoped improvements.\nIdeal for engineers who like incremental, reliable progress.",
+        },
+        {
+          id: 54,
+          title: "Junior Backend Developer",
+          company: "Razorpay",
+          location: "Bengaluru",
+          mode: "Hybrid",
+          experience: "3-5",
+          skills: ["Java", "Spring Boot", "Kafka"],
+          source: "LinkedIn",
+          postedDaysAgo: 7,
+          salaryRange: "10–18 LPA",
+          applyUrl: "https://razorpay.com/careers/jobs/backend-engineer-3-5",
+          description:
+            "Own complex payment and reconciliation services.\nDrive technical discussions around reliability and performance.\nMentor interns and junior engineers on the team.\nBest for experienced developers ready for more ownership.",
+        },
+        {
+          id: 55,
+          title: "SDE Intern",
+          company: "Zoho",
+          location: "Chennai",
+          mode: "Onsite",
+          experience: "Fresher",
+          skills: ["C++", "Java", "Problem Solving"],
+          source: "Zoho Careers",
+          postedDaysAgo: 1,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://careers.zohocorp.com/sde-intern",
+          description:
+            "Be part of small, product-focused teams shipping features.\nHandle bug fixes, refactoring, and small enhancements.\nLearn to work with large, mature codebases.\nSuited for interns with strong fundamentals and patience.",
+        },
+        {
+          id: 56,
+          title: "Graduate Engineer Trainee",
+          company: "SAP Labs India",
+          location: "Bengaluru",
+          mode: "Hybrid",
+          experience: "0-1",
+          skills: ["Java", "Cloud", "Microservices"],
+          source: "LinkedIn",
+          postedDaysAgo: 2,
+          salaryRange: "6–10 LPA",
+          applyUrl: "https://jobs.sap.com/job/bangalore-graduate-engineer",
+          description:
+            "Start in core product teams building enterprise software.\nParticipate in design discussions and sprint planning.\nReceive structured mentorship and learning resources.\nIdeal for graduates ready to work on long-lived codebases.",
+        },
+        {
+          id: 57,
+          title: "Frontend Intern",
+          company: "Routify",
+          location: "Remote - India",
+          mode: "Remote",
+          experience: "Fresher",
+          skills: ["React", "Maps APIs", "CSS"],
+          source: "Indeed",
+          postedDaysAgo: 3,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://routify.app/careers/frontend-intern",
+          description:
+            "Help build UI around maps, routes, and schedules.\nFocus on clarity and performance for operational teams.\nIterate quickly with a small, experienced engineering group.\nGreat role for interns excited by geospatial UX.",
+        },
+        {
+          id: 58,
+          title: "Data Analyst Intern",
+          company: "CloudNest",
+          location: "Bengaluru",
+          mode: "Remote",
+          experience: "Fresher",
+          skills: ["SQL", "BigQuery", "Dashboards"],
+          source: "LinkedIn",
+          postedDaysAgo: 4,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://cloudnest.in/careers/data-analyst-intern",
+          description:
+            "Support FinOps teams with cost and usage visibility.\nBuild and maintain dashboards consumed by executives.\nDocument key metrics and reconciliation logic.\nSuited for interns with care for accuracy and detail.",
+        },
+        {
+          id: 59,
+          title: "QA Intern",
+          company: "Amazon India",
+          location: "Chennai",
+          mode: "Hybrid",
+          experience: "Fresher",
+          skills: ["Testing", "Selenium", "Java"],
+          source: "LinkedIn",
+          postedDaysAgo: 5,
+          salaryRange: "₹15k–₹40k/month Internship",
+          applyUrl: "https://www.amazon.jobs/en/jobs/qa-intern-chennai",
+          description:
+            "Test critical flows in Amazon’s retail experience.\nWrite and maintain automated tests for regression suites.\nWork closely with SDEs to triage and fix issues.\nGood for interns interested in automation-heavy QA.",
+        },
+        {
+          id: 60,
+          title: "Python Developer (Fresher)",
+          company: "Paywave",
+          location: "Mumbai",
+          mode: "Onsite",
+          experience: "Fresher",
+          skills: ["Python", "Django", "REST APIs"],
+          source: "Naukri",
+          postedDaysAgo: 6,
+          salaryRange: "3–5 LPA",
+          applyUrl: "https://paywave.in/careers/python-developer-fresher",
+          description:
+            "Build services that power transaction tracking and alerts.\nWork on well-defined features with peer review.\nHelp improve existing code for readability and tests.\nBest for freshers who enjoy backend work with clear impact.",
+        },
+      ];
+
+      var routes = {
+        "/": "Landing",
+        "/dashboard": "Dashboard",
+        "/saved": "Saved",
+        "/digest": "Digest",
+        "/settings": "Settings",
+        "/proof": "Proof",
+      };
+
+      var headingEl = document.getElementById("context-title");
+      var subtitleEl = document.querySelector(".context-subtitle");
+      var primaryWorkspace = document.querySelector(".primary-workspace");
+      var navLinks = Array.prototype.slice.call(
+        document.querySelectorAll(".nav-link")
+      );
+      var navLinksContainer = document.querySelector(".nav-links");
+      var navToggle = document.querySelector(".nav-toggle");
+      var modalBackdrop = document.querySelector("[data-modal-backdrop]");
+      var modalTitle = document.getElementById("job-modal-title");
+      var modalSubtitle = document.querySelector("[data-modal-subtitle]");
+      var modalBody = document.querySelector("[data-modal-body]");
+      var modalClose = document.querySelector("[data-modal-close]");
+
+      var STORAGE_KEY = "jobNotificationTracker.savedJobIds";
+      var PREFERENCES_KEY = "jobTrackerPreferences";
+
+      var activePreferences = null;
+      var jobScores = {};
+
+      var filterState = {
+        keyword: "",
+        location: "",
+        mode: "",
+        experience: "",
+        source: "",
+        sort: "latest",
+        showOnlyMatches: false,
+      };
+
+      function getSavedJobIds() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          var parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed;
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function setSavedJobIds(ids) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+        } catch (e) {
+          // if localStorage is unavailable, fail silently
+        }
+      }
+
+      function isJobSaved(jobId, savedIds) {
+        return savedIds.indexOf(jobId) !== -1;
+      }
+
+      function formatPostedLabel(days) {
+        if (days === 0) return "Today";
+        if (days === 1) return "1 day ago";
+        return String(days) + " days ago";
+      }
+
+      var filterState = {
+        keyword: "",
+        location: "",
+        mode: "",
+        experience: "",
+        source: "",
+        status: "",
+        sort: "latest",
+        showOnlyMatches: false,
+      };
+
+      var STATUS_KEY = "jobTrackerStatus";
+      var STATUS_HISTORY_KEY = "jobTrackerStatusHistory";
+      var jobStatusMap = {};
+
+      function loadStatusFromStorage() {
+        try {
+          var raw = window.localStorage.getItem(STATUS_KEY);
+          if (raw) jobStatusMap = JSON.parse(raw);
+        } catch (e) { }
+      }
+
+      loadStatusFromStorage();
+
+      function getJobStatus(id) {
+        return jobStatusMap[id] || "Not Applied";
+      }
+
+      function updateJobStatus(id, status) {
+        var oldStatus = getJobStatus(id);
+        if (oldStatus === status) return;
+
+        jobStatusMap[id] = status;
+        try {
+          window.localStorage.setItem(STATUS_KEY, JSON.stringify(jobStatusMap));
+
+          // History for digest
+          var history = [];
+          var rawHist = window.localStorage.getItem(STATUS_HISTORY_KEY);
+          if (rawHist) history = JSON.parse(rawHist);
+
+          history.unshift({
+            jobId: id,
+            status: status,
+            date: new Date().toISOString(),
+            timestamp: Date.now()
+          });
+
+          // Keep last 50
+          if (history.length > 50) history = history.slice(0, 50);
+
+          window.localStorage.setItem(STATUS_HISTORY_KEY, JSON.stringify(history));
+        } catch (e) { }
+
+        showToast("Status updated: " + status);
+        renderDashboard();
+        renderSaved();
+      }
+
+      function showToast(msg) {
+        var toast = document.createElement("div");
+        toast.className = "toast-notification";
+        toast.textContent = msg;
+        document.body.appendChild(toast);
+
+        // Trigger reflow
+        void toast.offsetWidth;
+
+        toast.classList.add("show");
+
+        setTimeout(function () {
+          toast.classList.remove("show");
+          setTimeout(function () {
+            document.body.removeChild(toast);
+          }, 300);
+        }, 2000);
+      }
+
+      var routes = {
+        "/": true,
+        "/dashboard": true,
+        "/saved": true,
+        "/digest": true,
+        "/settings": true,
+        "/proof": true,
+        "/jt/07-test": true,
+        "/jt/08-ship": true,
+        "/jt/proof": true
+      };
+
+      function normalizePath(pathname) {
+        if (!pathname) return "/";
+        if (pathname.endsWith("index.html")) {
+          return "/";
+        }
+        if (routes[pathname]) {
+          return pathname;
+        }
+        return "/";
+      }
+
+      function setActiveLink(path) {
+        navLinks.forEach(function (link) {
+          var route = link.getAttribute("data-route");
+          if (route === path && path !== "/") {
+            link.classList.add("is-active");
+          } else {
+            link.classList.remove("is-active");
+          }
+        });
+      }
+
+      function uniqueSorted(list) {
+        return Array.from(new Set(list)).sort();
+      }
+
+      var allLocations = uniqueSorted(
+        JOB_DATA.map(function (job) {
+          return job.location;
+        })
+      );
+      var allModes = uniqueSorted(
+        JOB_DATA.map(function (job) {
+          return job.mode;
+        })
+      );
+      var allExperiences = uniqueSorted(
+        JOB_DATA.map(function (job) {
+          return job.experience;
+        })
+      );
+      var allSources = uniqueSorted(
+        JOB_DATA.map(function (job) {
+          return job.source;
+        })
+      );
+
+      function cleanArrayFromCommaString(value) {
+        if (!value || typeof value !== "string") return [];
+        return value
+          .split(",")
+          .map(function (item) {
+            return item.trim();
+          })
+          .filter(function (item) {
+            return item.length > 0;
+          });
+      }
+
+      function loadPreferencesFromStorage() {
+        try {
+          var raw = window.localStorage.getItem(PREFERENCES_KEY);
+          if (!raw) {
+            activePreferences = null;
+            computeAllScores();
+            return;
+          }
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") {
+            activePreferences = null;
+            jobScores = {};
+            return;
+          }
+          activePreferences = {
+            roleKeywords: Array.isArray(parsed.roleKeywords)
+              ? parsed.roleKeywords
+              : cleanArrayFromCommaString(parsed.roleKeywords || ""),
+            preferredLocations: Array.isArray(parsed.preferredLocations)
+              ? parsed.preferredLocations
+              : cleanArrayFromCommaString(parsed.preferredLocations || ""),
+            preferredModes: Array.isArray(parsed.preferredModes)
+              ? parsed.preferredModes
+              : cleanArrayFromCommaString(parsed.preferredModes || ""),
+            experienceLevel: parsed.experienceLevel || "",
+            skills: Array.isArray(parsed.skills)
+              ? parsed.skills
+              : cleanArrayFromCommaString(parsed.skills || ""),
+            minMatchScore:
+              typeof parsed.minMatchScore === "number"
+                ? parsed.minMatchScore
+                : 40,
+          };
+        } catch (e) {
+          activePreferences = null;
+        }
+
+        computeAllScores();
+      }
+
+      function savePreferencesToStorage(prefs) {
+        activePreferences = prefs;
+        try {
+          window.localStorage.setItem(PREFERENCES_KEY, JSON.stringify(prefs));
+        } catch (e) {
+          // ignore storage errors
+        }
+        computeAllScores();
+      }
+
+      function computeMatchScore(job, prefs) {
+        if (!prefs) {
+          // Still consider recency and source
+          var baseScore = 0;
+          if (job.postedDaysAgo <= 2) baseScore += 5;
+          if (job.source === "LinkedIn") baseScore += 5;
+          return baseScore;
+        }
+
+        var score = 0;
+
+        var roleKeywords = (prefs.roleKeywords || []).map(function (kw) {
+          return kw.toLowerCase();
+        });
+        var skills = (prefs.skills || []).map(function (sk) {
+          return sk.toLowerCase();
+        });
+
+        var titleLower = job.title.toLowerCase();
+        var descriptionLower = job.description.toLowerCase();
+
+        if (roleKeywords.length > 0) {
+          var titleMatch = roleKeywords.some(function (kw) {
+            return kw && titleLower.indexOf(kw) !== -1;
+          });
+          if (titleMatch) {
+            score += 25;
+          }
+
+          var descMatch = roleKeywords.some(function (kw) {
+            return kw && descriptionLower.indexOf(kw) !== -1;
+          });
+          if (descMatch) {
+            score += 15;
+          }
+        }
+
+        if (
+          Array.isArray(prefs.preferredLocations) &&
+          prefs.preferredLocations.length > 0
+        ) {
+          var locationMatch = prefs.preferredLocations.indexOf(job.location) !== -1;
+          if (locationMatch) {
+            score += 15;
+          }
+        }
+
+        if (
+          Array.isArray(prefs.preferredModes) &&
+          prefs.preferredModes.length > 0
+        ) {
+          var modeMatch = prefs.preferredModes.indexOf(job.mode) !== -1;
+          if (modeMatch) {
+            score += 10;
+          }
+        }
+
+        if (prefs.experienceLevel) {
+          if (job.experience === prefs.experienceLevel) {
+            score += 10;
+          }
+        }
+
+        if (skills.length > 0 && Array.isArray(job.skills)) {
+          var jobSkillsLower = job.skills.map(function (sk) {
+            return String(sk).toLowerCase();
+          });
+          var skillOverlap = skills.some(function (sk) {
+            return jobSkillsLower.indexOf(sk) !== -1;
+          });
+          if (skillOverlap) {
+            score += 15;
+          }
+        }
+
+        if (job.postedDaysAgo <= 2) {
+          score += 5;
+        }
+
+        if (job.source === "LinkedIn") {
+          score += 5;
+        }
+
+        if (score > 100) {
+          score = 100;
+        }
+
+        return score;
+      }
+
+      function computeAllScores() {
+        jobScores = {};
+        JOB_DATA.forEach(function (job) {
+          jobScores[job.id] = computeMatchScore(job, activePreferences);
+        });
+      }
+
+      function getMinMatchThreshold() {
+        if (activePreferences && typeof activePreferences.minMatchScore === "number") {
+          return activePreferences.minMatchScore;
+        }
+        return 40;
+      }
+
+      function getSalaryNumeric(salary) {
+        if (!salary) return 0;
+        var match = String(salary).match(/(\d+)/);
+        if (!match) return 0;
+        var value = parseInt(match[1], 10);
+        if (isNaN(value)) return 0;
+        var lower = String(salary).toLowerCase();
+        if (lower.indexOf("lpa") !== -1) {
+          return value * 100;
+        }
+        return value;
+      }
+
+      function getScoreBadgeClass(score) {
+        if (score >= 80) return "badge-score-high";
+        if (score >= 60) return "badge-score-medium";
+        if (score >= 40) return "badge-score-low";
+        return "badge-score-weak";
+      }
+
+      function buildFilterBarHtml() {
+        var locationOptions = allLocations
+          .map(function (loc) {
+            return (
+              '<option value="' +
+              loc +
+              '"' +
+              (filterState.location === loc ? " selected" : "") +
+              ">" +
+              loc +
+              "</option>"
+            );
+          })
+          .join("");
+
+        var modeOptions = allModes
+          .map(function (mode) {
+            return (
+              '<option value="' +
+              mode +
+              '"' +
+              (filterState.mode === mode ? " selected" : "") +
+              ">" +
+              mode +
+              "</option>"
+            );
+          })
+          .join("");
+
+        var experienceOptions = allExperiences
+          .map(function (exp) {
+            return (
+              '<option value="' +
+              exp +
+              '"' +
+              (filterState.experience === exp ? " selected" : "") +
+              ">" +
+              exp +
+              "</option>"
+            );
+          })
+          .join("");
+
+        var sourceOptions = allSources
+          .map(function (src) {
+            return (
+              '<option value="' +
+              src +
+              '"' +
+              (filterState.source === src ? " selected" : "") +
+              ">" +
+              src +
+              "</option>"
+            );
+          })
+          .join("");
+
+        return (
+          '<article class="card filter-card" aria-label="Filter jobs">' +
+          '<div class="filter-bar">' +
+          '<div class="filter-group">' +
+          '<label class="filter-label" for="filter-keyword">Keyword</label>' +
+          '<input id="filter-keyword" class="filter-input" type="text" placeholder="Search by title or company" value="' +
+          (filterState.keyword || "") +
+          '"/>' +
+          "</div>" +
+          '<div class="filter-group">' +
+          '<label class="filter-label" for="filter-location">Location</label>' +
+          '<select id="filter-location" class="filter-input">' +
+          '<option value="">All locations</option>' +
+          locationOptions +
+          "</select>" +
+          "</div>" +
+          '<div class="filter-group">' +
+          '<label class="filter-label" for="filter-mode">Mode</label>' +
+          '<select id="filter-mode" class="filter-input">' +
+          '<option value="">All modes</option>' +
+          modeOptions +
+          "</select>" +
+          "</div>" +
+          '<div class="filter-group">' +
+          '<label class="filter-label" for="filter-experience">Experience</label>' +
+          '<select id="filter-experience" class="filter-input">' +
+          '<option value="">All levels</option>' +
+          experienceOptions +
+          "</select>" +
+          "</div>" +
+          '<div class="filter-group">' +
+          '<label class="filter-label" for="filter-source">Source</label>' +
+          '<select id="filter-source" class="filter-input">' +
+          '<option value="">All sources</option>' +
+          sourceOptions +
+          "</select>" +
+          "</div>" +
+          '<div class="filter-group">' +
+          '<label class="filter-label" for="filter-sort">Sort</label>' +
+          '<select id="filter-sort" class="filter-input">' +
+          '<option value="latest"' +
+          (filterState.sort === "latest" ? " selected" : "") +
+          ">Latest</option>" +
+          '<option value="score"' +
+          (filterState.sort === "score" ? " selected" : "") +
+          ">Match score</option>" +
+          '<option value="salary"' +
+          (filterState.sort === "salary" ? " selected" : "") +
+          ">Salary</option>" +
+          "</select>" +
+          "</div>" +
+          '<div class="filter-group">' +
+          '<label class="filter-label" for="filter-status">Status</label>' +
+          '<select id="filter-status" class="filter-input">' +
+          '<option value="">All statuses</option>' +
+          '<option value="Not Applied"' + (filterState.status === "Not Applied" ? " selected" : "") + '>Not Applied</option>' +
+          '<option value="Applied"' + (filterState.status === "Applied" ? " selected" : "") + '>Applied</option>' +
+          '<option value="Rejected"' + (filterState.status === "Rejected" ? " selected" : "") + '>Rejected</option>' +
+          '<option value="Selected"' + (filterState.status === "Selected" ? " selected" : "") + '>Selected</option>' +
+          "</select>" +
+          "</div>" +
+          "</div>" +
+          '<div class="filter-actions">' +
+          '<label class="filter-label" for="filter-only-matches">' +
+          '<input type="checkbox" id="filter-only-matches"' +
+          (filterState.showOnlyMatches ? " checked" : "") +
+          " /> Show only jobs above my threshold" +
+          "</label>" +
+          "</div>" +
+          "</article>"
+        );
+      }
+
+      function filterAndSortJobs(jobs) {
+        var minThreshold = getMinMatchThreshold();
+        var result = jobs.filter(function (job) {
+          if (
+            filterState.keyword &&
+            !(
+              job.title.toLowerCase().indexOf(filterState.keyword.toLowerCase()) >
+              -1 ||
+              job.company.toLowerCase().indexOf(filterState.keyword.toLowerCase()) >
+              -1
+            )
+          ) {
+            return false;
+          }
+          if (filterState.location && job.location !== filterState.location) {
+            return false;
+          }
+          if (filterState.mode && job.mode !== filterState.mode) {
+            return false;
+          }
+          if (
+            filterState.experience &&
+            job.experience !== filterState.experience
+          ) {
+            return false;
+          }
+          if (filterState.source && job.source !== filterState.source) {
+            return false;
+          }
+          if (filterState.status) {
+            var s = getJobStatus(job.id);
+            if (s !== filterState.status) return false;
+          }
+          if (filterState.showOnlyMatches) {
+            var s = jobScores[job.id] || 0;
+            if (s < minThreshold) {
+              return false;
+            }
+          }
+          return true;
+        });
+
+        result.sort(function (a, b) {
+          if (filterState.sort === "score") {
+            var sa = jobScores[a.id] || 0;
+            var sb = jobScores[b.id] || 0;
+            if (sb !== sa) {
+              return sb - sa;
+            }
+            return a.postedDaysAgo - b.postedDaysAgo;
+          }
+          if (filterState.sort === "salary") {
+            var pa = getSalaryNumeric(a.salaryRange);
+            var pb = getSalaryNumeric(b.salaryRange);
+            if (pb !== pa) {
+              return pb - pa;
+            }
+            return a.postedDaysAgo - b.postedDaysAgo;
+          }
+          // latest
+          return a.postedDaysAgo - b.postedDaysAgo;
+        });
+
+        return result;
+      }
+
+      function buildJobCard(job, saved, score) {
+        var posted = formatPostedLabel(job.postedDaysAgo);
+        var savedLabel = saved ? "Saved" : "Save";
+        var savedVariant = saved ? "btn-secondary" : "btn-secondary";
+        var savedDataState = saved ? "true" : "false";
+        var safeScore = typeof score === "number" ? score : 0;
+        var scoreClass = getScoreBadgeClass(safeScore);
+
+        var status = getJobStatus(job.id);
+        var statusClass = "status-badge-neutral";
+        if (status === "Applied") statusClass = "status-badge-blue";
+        if (status === "Rejected") statusClass = "status-badge-red";
+        if (status === "Selected") statusClass = "status-badge-green";
+
+        return (
+          '<article class="card ' + statusClass + '" data-job-id="' +
+          job.id +
+          '">' +
+          '<div class="job-header-row">' +
+          '<div class="job-title-group">' +
+          '<h2 class="card-title">' +
+          job.title +
+          "</h2>" +
+          '<div class="job-company">' +
+          job.company +
+          "</div>" +
+          "</div>" +
+          '<div style="text-align:right;">' +
+          '<div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:4px;">' +
+          '<span class="badge ' +
+          scoreClass +
+          '">Match ' +
+          safeScore +
+          "%</span>" +
+          '<span class="badge badge-source">' +
+          job.source +
+          "</span>" +
+          "</div>" +
+          '<div class="posted-label">' +
+          posted +
+          "</div>" +
+          "</div>" +
+          "</div>" +
+          '<div class="job-meta-row">' +
+          '<span class="job-meta-item"><span class="job-meta-highlight">' +
+          job.location +
+          "</span></span>" +
+          '<span class="job-meta-item">· ' +
+          job.mode +
+          "</span>" +
+          '<span class="job-meta-item">· ' +
+          job.experience +
+          " yrs</span>" +
+          '<span class="job-meta-item">· ' +
+          job.salaryRange +
+          "</span>" +
+          "</div>" +
+          '<div class="job-footer-row">' +
+          '<div style="display:flex; align-items:center;">' +
+          '<div class="job-footer-text" style="margin-right:8px;">Status:</div>' +
+          '<select class="status-select" data-action="status-change" data-job-id="' + job.id + '">' +
+          '<option value="Not Applied" ' + (status === "Not Applied" ? "selected" : "") + '>Not Applied</option>' +
+          '<option value="Applied" ' + (status === "Applied" ? "selected" : "") + '>Applied</option>' +
+          '<option value="Rejected" ' + (status === "Rejected" ? "selected" : "") + '>Rejected</option>' +
+          '<option value="Selected" ' + (status === "Selected" ? "selected" : "") + '>Selected</option>' +
+          '</select>' +
+          '</div>' +
+          '<div class="button-row">' +
+          '<button class="btn btn-secondary" type="button" data-action="view" data-job-id="' +
+          job.id +
+          '">View</button>' +
+          '<button class="btn ' +
+          savedVariant +
+          '" type="button" data-action="save" data-saved="' +
+          savedDataState +
+          '" data-job-id="' +
+          job.id +
+          '">' +
+          savedLabel +
+          "</button>" +
+          '<button class="btn btn-primary" type="button" data-action="apply" data-job-id="' +
+          job.id +
+          '">Apply</button>' +
+          "</div>" +
+          "</div>" +
+          "</article>"
+        );
+      }
+
+      function renderDashboard() {
+        if (!primaryWorkspace) return;
+        var savedIds = getSavedJobIds();
+        var filteredJobs = filterAndSortJobs(JOB_DATA);
+
+        var filterBar = buildFilterBarHtml();
+
+        var cardsHtml;
+        if (filteredJobs.length === 0) {
+          cardsHtml =
+            '<article class="card" aria-labelledby="dashboard-empty-title">' +
+            '<h2 id="dashboard-empty-title" class="card-title">No roles match your criteria</h2>' +
+            '<p class="card-subtitle">No roles match your criteria. Adjust filters or lower threshold.</p>' +
+            "</article>";
+        } else {
+          cardsHtml = filteredJobs
+            .map(function (job) {
+              return buildJobCard(
+                job,
+                isJobSaved(job.id, savedIds),
+                jobScores[job.id]
+              );
+            })
+            .join("");
+        }
+
+        var banner =
+          !activePreferences
+            ? '<article class="card inline-alert" aria-label="preferences-banner"><strong>Set your preferences to activate intelligent matching.</strong><span class="empty-state-text">Jobs are currently shown without using your context. Configure your preferences in the Settings tab.</span></article>'
+            : "";
+
+        primaryWorkspace.innerHTML =
+          banner +
+          filterBar +
+          '<div aria-label="Job results" data-job-list>' +
+          cardsHtml +
+          "</div>";
+      }
+
+      function renderSaved() {
+        if (!primaryWorkspace) return;
+        var savedIds = getSavedJobIds();
+        var savedJobs = JOB_DATA.filter(function (job) {
+          return isJobSaved(job.id, savedIds);
+        });
+
+        if (savedJobs.length === 0) {
+          primaryWorkspace.innerHTML =
+            '<article class="card" aria-labelledby="saved-empty-title">' +
+            '<h2 id="saved-empty-title" class="card-title">No saved roles yet</h2>' +
+            '<p class="card-subtitle">Use the Save action on the dashboard to curate roles you want to revisit calmly.</p>' +
+            "</article>";
+          return;
+        }
+
+        var cardsHtml = savedJobs
+          .map(function (job) {
+            return buildJobCard(job, true, jobScores[job.id]);
+          })
+          .join("");
+
+        primaryWorkspace.innerHTML =
+          '<div aria-label="Saved jobs" data-job-list>' + cardsHtml + "</div>";
+      }
+
+      function getTodayDateString() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, "0");
+        var d = String(now.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + d;
+      }
+
+      var TEST_STATUS_KEY = "jobTrackerTestStatus";
+      var testItems = [
+        { label: "Preferences persist", tip: "Reload page and check if Role Keywords remain." },
+        { label: "Match score calculation", tip: "Verify % match updates when preferences change." },
+        { label: "Show only matches toggle", tip: "Enable toggle, ensure low-score jobs disappear." },
+        { label: "Save job persistence", tip: "Save a job, reload, verify it remains saved." },
+        { label: "Apply opens in new tab", tip: "Click Apply, verify it opens new tab with correct URL." },
+        { label: "Status update persists", tip: "Change status, reload, verify status is preserved." },
+        { label: "Status filter works", tip: "Filter by 'Applied', verify only Applied jobs show." },
+        { label: "Digest generates top 10", tip: "Generate digest, count items, verify top matches." },
+        { label: "Digest persists for day", tip: "Reload page, verify digest is still visible." },
+        { label: "No console errors", tip: "Open console (F12), verify no red error messages." }
+      ];
+      var testStatus = {};
+
+      function loadTestStatus() {
+        try {
+          var raw = window.localStorage.getItem(TEST_STATUS_KEY);
+          if (raw) testStatus = JSON.parse(raw);
+        } catch (e) { }
+      }
+      loadTestStatus();
+
+      function toggleTestItem(index) {
+        testStatus[index] = !testStatus[index];
+        try {
+          window.localStorage.setItem(TEST_STATUS_KEY, JSON.stringify(testStatus));
+        } catch (e) { }
+        renderTestChecklist();
+      }
+
+      function resetTests() {
+        testStatus = {};
+        try {
+          window.localStorage.removeItem(TEST_STATUS_KEY);
+        } catch (e) { }
+        renderTestChecklist();
+      }
+
+      function getPassCount() {
+        var count = 0;
+        for (var i = 0; i < testItems.length; i++) {
+          if (testStatus[i]) count++;
+        }
+        return count;
+      }
+
+      function renderTestChecklist() {
+        if (!primaryWorkspace) return;
+        var passed = getPassCount();
+        var total = testItems.length;
+        var progressColor = passed === total ? "var(--color-green)" : "#ffa000";
+
+        var listHtml = testItems.map(function (item, idx) {
+          var isChecked = !!testStatus[idx];
+          var checkClass = isChecked ? "checklist-checkbox checked" : "checklist-checkbox";
+          var icon = isChecked ? "✓" : "";
+
+          return (
+            '<div class="checklist-item" onclick="handleChecklistClick(' + idx + ')">' +
+            '<div class="' + checkClass + '">' + icon + '</div>' +
+            '<div class="checklist-label" style="display:flex; align-items:center;">' +
+            item.label +
+            '<span class="checklist-tooltip-icon">?</span>' +
+            '<div class="checklist-tooltip-content">' + item.tip + '</div>' +
+            '</div>' +
+            '</div>'
+          );
+        }).join("");
+
+        var warning = passed < total ?
+          '<div style="font-size:13px; color:#d9534f; margin-top:4px;">Resolve all issues before shipping.</div>' :
+          '<div style="font-size:13px; color:var(--color-green); margin-top:4px; font-weight:600;">Ready for verified shipping.</div>';
+
+        primaryWorkspace.innerHTML =
+          '<article class="card checklist-card">' +
+          '<div class="test-summary-bar">' +
+          '<div>' +
+          '<div style="font-weight:600; font-size:16px;">Tests Passed: <span style="color:' + progressColor + '">' + passed + ' / ' + total + '</span></div>' +
+          warning +
+          '</div>' +
+          '<button class="btn btn-secondary" style="font-size:12px; padding:4px 8px;" data-action="reset-tests">Reset Test Status</button>' +
+          '</div>' +
+          '<div style="border-top:1px solid #d4d0c7;">' +
+          listHtml +
+          '</div>' +
+          '<div style="padding:16px; background:#fafafa; text-align:center;">' +
+          '<button class="btn btn-primary" data-action="go-ship" ' + (passed < total ? "disabled style='opacity:0.5; cursor:not-allowed;'" : "") + '>Proceed to Ship</button>' +
+          '</div>' +
+          '</article>';
+      }
+
+      function renderShip() {
+        if (!primaryWorkspace) return;
+        var passed = getPassCount();
+        var total = testItems.length;
+
+        if (passed < total) {
+          primaryWorkspace.innerHTML =
+            '<article class="card ship-locked">' +
+            '<div style="font-size:48px; margin-bottom:16px;">🔒</div>' +
+            '<h2 class="card-title">Shipment Locked</h2>' +
+            '<p class="card-subtitle">You must verify all ' + total + ' system checks before accessing the deployment screen.</p>' +
+            '<button class="btn btn-primary" style="margin-top:24px;" onclick="navigate(\'/jt/07-test\')">Go to Checklist</button>' +
+            '</article>';
+        } else {
+          primaryWorkspace.innerHTML =
+            '<article class="card ship-unlocked">' +
+            '<div style="font-size:48px; margin-bottom:16px;">🚀</div>' +
+            '<h2 class="card-title">Ready for Takeoff</h2>' +
+            '<p class="card-subtitle">All systems verified. You are clear to ship Job Notification Tracker v2.0.</p>' +
+            '<button class="btn btn-primary" style="margin-top:24px;" onclick="navigate(\'/jt/proof\')">Proceed to Final Submission</button>' +
+            '</article>';
+        }
+      }
+
+      /* Proof System Logic */
+      var PROOF_KEY = "jobTrackerProof";
+      var proofState = {
+        lovable: "",
+        github: "",
+        deploy: "",
+        shipped: false
+      };
+
+      function loadProofState() {
+        try {
+          var raw = window.localStorage.getItem(PROOF_KEY);
+          if (raw) proofState = JSON.parse(raw);
+        } catch (e) { }
+      }
+      loadProofState();
+
+      function saveProofState() {
+        try {
+          window.localStorage.setItem(PROOF_KEY, JSON.stringify(proofState));
+        } catch (e) { }
+        updateGlobalStatus();
+      }
+
+      function updateGlobalStatus() {
+        var badge = document.querySelector(".status-badge");
+        if (!badge) return;
+
+        if (proofState.shipped) {
+          badge.textContent = "Shipped";
+          badge.className = "status-badge shipped";
+        } else {
+          // Check if started (any test passed or any link filled)
+          var passed = getPassCount();
+          var hasLink = proofState.lovable || proofState.github || proofState.deploy;
+          if (passed > 0 || hasLink) {
+            badge.textContent = "In Progress";
+            badge.className = "status-badge in-progress";
+          } else {
+            badge.textContent = "Not Started";
+            badge.className = "status-badge";
+          }
+        }
+      }
+
+      // Call once on load
+      setTimeout(updateGlobalStatus, 100);
+
+      function renderFinalProof() {
+        if (!primaryWorkspace) return;
+
+        var steps = [
+          { label: "Project Structure Analyzed", done: true },
+          { label: "Daily Digest Engine", done: true },
+          { label: "Job Status Tracking", done: true },
+          { label: "Test Checklist System", done: true },
+          { label: "Final Proof Route", done: true },
+          { label: "Input Validation", done: true },
+          { label: "Status Badge Logic", done: true },
+          { label: "Shipment Verification", done: true }
+        ];
+
+        var stepList = steps.map(function (s) {
+          return (
+            '<div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #eee;">' +
+            '<span>' + s.label + '</span>' +
+            '<span style="font-weight:600; color:var(--color-green);">Completed</span>' +
+            '</div>'
+          );
+        }).join("");
+
+        var passedTests = getPassCount();
+        var allTestsPassed = passedTests === 10;
+
+        var shipButtonAttr = "";
+        if (!allTestsPassed) {
+          shipButtonAttr = "disabled title='Complete all 10 tests first'";
+        }
+
+        primaryWorkspace.innerHTML =
+          '<article class="card">' +
+          '<h2 class="card-title">Final Submission</h2>' +
+          '<p class="card-subtitle">Project 1 — Job Notification Tracker</p>' +
+
+          '<div style="margin:24px 0;">' +
+          '<h3 style="font-size:16px; margin-bottom:12px;">Step Completion Summary</h3>' +
+          stepList +
+          '</div>' +
+
+          '<div style="margin:24px 0;">' +
+          '<h3 style="font-size:16px; margin-bottom:12px;">Artifact Collection</h3>' +
+
+          '<div class="field-group">' +
+          '<label class="field-label">Lovable Project Link</label>' +
+          '<input type="url" class="input" id="proof-lovable" value="' + (proofState.lovable || "") + '" placeholder="https://lovable.dev/..." onchange="handleProofInput(this, \'lovable\')">' +
+          '</div>' +
+
+          '<div class="field-group">' +
+          '<label class="field-label">GitHub Repository Link</label>' +
+          '<input type="url" class="input" id="proof-github" value="' + (proofState.github || "") + '" placeholder="https://github.com/..." onchange="handleProofInput(this, \'github\')">' +
+          '</div>' +
+
+          '<div class="field-group">' +
+          '<label class="field-label">Deployed URL</label>' +
+          '<input type="url" class="input" id="proof-deploy" value="' + (proofState.deploy || "") + '" placeholder="https://vercel.com/..." onchange="handleProofInput(this, \'deploy\')">' +
+          '</div>' +
+          '</div>' +
+
+          '<div class="button-row" style="border-top:1px solid #eee; padding-top:24px;">' +
+          '<button class="btn btn-primary" data-action="validate-ship" ' + shipButtonAttr + '>Validate & Ship</button>' +
+          '<button class="btn btn-secondary" data-action="copy-submission">Copy Final Submission</button>' +
+          '</div>' +
+
+          (proofState.shipped ?
+            '<div style="margin-top:16px; padding:12px; background:#f0fff4; color:#155724; border-radius:4px; text-align:center;">Project 1 Shipped Successfully.</div>'
+            : '') +
+          '</article>';
+      }
+
+      window.handleProofInput = function (el, key) {
+        proofState[key] = el.value.trim();
+        saveProofState();
+      };
+
+      function generateSubmissionText() {
+        return "Job Notification Tracker — Final Submission\n\n" +
+          "Lovable Project:\n" + (proofState.lovable || "[Missing]") + "\n\n" +
+          "GitHub Repository:\n" + (proofState.github || "[Missing]") + "\n\n" +
+          "Live Deployment:\n" + (proofState.deploy || "[Missing]") + "\n\n" +
+          "Core Features:\n" +
+          "- Intelligent match scoring\n" +
+          "- Daily digest simulation\n" +
+          "- Status tracking\n" +
+          "- Test checklist enforced";
+      }
+
+      window.handleChecklistClick = function (idx) {
+        toggleTestItem(idx);
+      };
+
+      function generateDigest() {
+        if (!activePreferences) return null;
+
+        var digestKey = "jobTrackerDigest_" + getTodayDateString();
+
+        // 1. Filter by min match score
+        var minThreshold = getMinMatchThreshold();
+        var candidates = JOB_DATA.filter(function (job) {
+          var s = jobScores[job.id] || 0;
+          return s >= minThreshold;
+        });
+
+        // 2. Sort: Match Score DESC, then PostedDaysAgo ASC
+        candidates.sort(function (a, b) {
+          var sa = jobScores[a.id] || 0;
+          var sb = jobScores[b.id] || 0;
+          if (sa !== sb) return sb - sa;
+          return a.postedDaysAgo - b.postedDaysAgo;
+        });
+
+        // 3. Take Top 10
+        var top10 = candidates.slice(0, 10).map(function (job) {
+          return {
+            id: job.id,
+            title: job.title,
+            company: job.company,
+            location: job.location,
+            experience: job.experience,
+            matchScore: jobScores[job.id] || 0,
+            applyUrl: job.applyUrl,
+            postedDaysAgo: job.postedDaysAgo
+          };
+        });
+
+        var digest = {
+          date: getTodayDateString(),
+          jobs: top10,
+          generatedAt: new Date().toISOString()
+        };
+
+        try {
+          window.localStorage.setItem(digestKey, JSON.stringify(digest));
+        } catch (e) { }
+
+        return digest;
+      }
+
+      function renderDigest() {
+        if (!primaryWorkspace) return;
+
+        // 1. Check if preferences exist
+        if (!activePreferences) {
+          primaryWorkspace.innerHTML = '<article class="card inline-alert"><strong>Set preferences to generate a personalized digest.</strong><span class="empty-state-text">The digest engine needs your context to find the best jobs. Configure your preferences in Settings.</span></article>';
+          return;
+        }
+
+        // 2. Check for existing digest
+        var digestKey = "jobTrackerDigest_" + getTodayDateString();
+        var stored = null;
+        try {
+          stored = JSON.parse(window.localStorage.getItem(digestKey));
+        } catch (e) { }
+
+        // 3. If no digest, show "Generate" state
+        if (!stored) {
+          primaryWorkspace.innerHTML =
+            '<article class="card" style="text-align:center; padding: 48px 24px;">' +
+            '<h2 class="card-title">Your 9AM Digest</h2>' +
+            '<p class="card-subtitle" style="margin-bottom:24px;">Generate a curated list of the top 10 jobs matching your preferences today.</p>' +
+            '<button class="btn btn-primary" data-action="generate-digest">Generate Today\'s 9AM Digest (Simulated)</button>' +
+            '<p class="proof-hint" style="margin-top:16px;">Demo Mode: Daily 9AM trigger simulated manually.</p>' +
+            '</article>';
+          return;
+        }
+
+        // 4. If digest exists but is empty
+        if (stored.jobs.length === 0) {
+          primaryWorkspace.innerHTML =
+            '<article class="card">' +
+            '<h2 class="card-title">No matching roles today</h2>' +
+            '<p class="card-subtitle">We scanned for jobs matching your criteria but found no strong matches. Check again tomorrow.</p>' +
+            '<div class="proof-hint" style="margin-top:16px;">Digest generated for ' + stored.date + '</div>' +
+            '</article>';
+          return;
+        }
+
+        // 5. Render Digest UI (Email Style)
+        var jobsHtml = stored.jobs.map(function (job, idx) {
+          var scoreClass = getScoreBadgeClass(job.matchScore);
+          return (
+            '<div style="padding: 16px; border-bottom: 1px solid #eee;">' +
+            '<div style="display:flex; justify-content:space-between; align-items:flex-start;">' +
+            '<div>' +
+            '<div style="font-weight:600; color:#111; font-size:16px;">' + job.title + '</div>' +
+            '<div style="color:#555; font-size:14px; margin-top:4px;">' + job.company + ' · ' + job.location + '</div>' +
+            '<div style="color:#777; font-size:12px; margin-top:4px;">' + job.experience + ' Exp</div>' +
+            '</div>' +
+            '<div style="text-align:right;">' +
+            '<span class="badge ' + scoreClass + '">' + job.matchScore + '% Match</span>' +
+            '</div>' +
+            '</div>' +
+            '<div style="margin-top:12px;">' +
+            '<a href="' + job.applyUrl + '" target="_blank" style="color:#8b0000; font-size:14px; font-weight:500; text-decoration:none;">Apply Now &rarr;</a>' +
+            '</div>' +
+            '</div>'
+          );
+        }).join("");
+
+        var digestHtml =
+          '<div style="max-width:600px; margin:0 auto; background-color:#fff; border:1px solid #d4d0c7; border-radius:8px; overflow:hidden;">' +
+          '<div style="background-color:#f7f6f3; padding:24px; border-bottom:1px solid #d4d0c7;">' +
+          '<h2 style="margin:0; font-family:\'Georgia\', serif; font-size:24px; color:#111;">Top 10 Jobs For You</h2>' +
+          '<p style="margin:8px 0 0 0; color:#5f5a52; font-size:14px;">9AM Digest · ' + stored.date + '</p>' +
+          '</div>' +
+          '<div>' +
+          jobsHtml +
+          '</div>' +
+          '<div style="padding:24px; background-color:#fafafa; border-top:1px solid #eee; text-align:center;">' +
+          '<p style="margin:0; font-size:12px; color:#999;">This digest was generated based on your preferences.</p>' +
+          '</div>' +
+          '</div>';
+
+        var actionsHtml =
+          '<div class="button-row" style="justify-content:center; margin-top:24px;">' +
+          '<button class="btn btn-secondary" data-action="copy-digest">Copy Digest to Clipboard</button>' +
+          '<button class="btn btn-secondary" data-action="email-digest">Create Email Draft</button>' +
+          '</div>';
+
+        primaryWorkspace.innerHTML = digestHtml + actionsHtml;
+      }
+
+      function formatDigestText(digest) {
+        if (!digest || !digest.jobs) return "";
+        var text = "My 9AM Job Digest - " + digest.date + "\n\n";
+        text += "Here are the top " + digest.jobs.length + " jobs matching my preferences:\n\n";
+
+        digest.jobs.forEach(function (job, i) {
+          text += (i + 1) + ". " + job.title + " at " + job.company + "\n";
+          text += "   Location: " + job.location + " (" + job.experience + ")\n";
+          text += "   Match: " + job.matchScore + "%\n";
+          text += "   Apply: " + job.applyUrl + "\n\n";
+        });
+
+        text += "Generated by Job Notification Tracker";
+        return text;
+      }
+
+      function copyDigestToClipboard() {
+        var digestKey = "jobTrackerDigest_" + getTodayDateString();
+        var stored = null;
+        try {
+          stored = JSON.parse(window.localStorage.getItem(digestKey));
+        } catch (e) { }
+
+        if (stored) {
+          var text = formatDigestText(stored);
+          navigator.clipboard.writeText(text).then(function () {
+            alert("Digest copied to clipboard!");
+          }, function () {
+            alert("Failed to copy. Check permissions.");
+          });
+        }
+      }
+
+      function createEmailDraft() {
+        var digestKey = "jobTrackerDigest_" + getTodayDateString();
+        var stored = null;
+        try {
+          stored = JSON.parse(window.localStorage.getItem(digestKey));
+        } catch (e) { }
+
+        if (stored) {
+          var text = formatDigestText(stored);
+          var subject = encodeURIComponent("My 9AM Job Digest");
+          var body = encodeURIComponent(text);
+          window.open("mailto:?subject=" + subject + "&body=" + body);
+        }
+      }
+
+      function renderRoute(path) {
+        var normalized = normalizePath(path);
+        if (!headingEl || !subtitleEl || !primaryWorkspace) {
+          return;
+        }
+
+        if (normalized === "/") {
+          headingEl.textContent = "Stop Missing The Right Jobs.";
+          subtitleEl.textContent =
+            "Precision-matched job discovery delivered daily at 9AM.";
+          primaryWorkspace.innerHTML =
+            '<article class="card" aria-labelledby="landing-title">' +
+            '<h2 id="landing-title" class="card-title">Job Notification Tracker</h2>' +
+            '<p class="card-subtitle">' +
+            "A focused workspace for premium, precision-matched job discovery." +
+            "</p>" +
+            '<div class="button-row">' +
+            '<button class="btn btn-primary" type="button" data-action="start-tracking">' +
+            "Start Tracking" +
+            "</button>" +
+            "</div>" +
+            "</article>";
+        } else if (normalized === "/settings") {
+          headingEl.textContent = "Settings";
+          subtitleEl.textContent =
+            "Set your preferences so Job Notification Tracker can focus on the roles that matter.";
+          var locationOptions = allLocations
+            .map(function (loc) {
+              return '<option value="' + loc + '">' + loc + "</option>";
+            })
+            .join("");
+          primaryWorkspace.innerHTML =
+            '<article class="card" aria-labelledby="settings-title">' +
+            '<h2 id="settings-title" class="card-title">Preferences</h2>' +
+            '<p class="card-subtitle">' +
+            "These preferences will drive deterministic match scores across your dashboard." +
+            "</p>" +
+            '<div class="field-group">' +
+            '<label class="field-label" for="settings-role-keywords">Role keywords</label>' +
+            '<input id="settings-role-keywords" class="input" type="text" placeholder="e.g. &quot;SDE Intern, React Developer&quot;"/>' +
+            '<div class="field-helper">Comma-separated. Used to match job titles and descriptions.</div>' +
+            "</div>" +
+            '<div class="field-group">' +
+            '<label class="field-label" for="settings-preferred-locations">Preferred locations</label>' +
+            '<select id="settings-preferred-locations" class="input" multiple size="4">' +
+            locationOptions +
+            "</select>" +
+            '<div class="field-helper">Select one or more locations you are willing to work from.</div>' +
+            "</div>" +
+            '<div class="field-group">' +
+            '<span class="field-label">Preferred mode</span>' +
+            '<div class="job-meta-row">' +
+            '<label class="filter-label"><input type="checkbox" id="mode-remote" value="Remote" /> Remote</label>' +
+            '<label class="filter-label"><input type="checkbox" id="mode-hybrid" value="Hybrid" /> Hybrid</label>' +
+            '<label class="filter-label"><input type="checkbox" id="mode-onsite" value="Onsite" /> Onsite</label>' +
+            "</div>" +
+            "</div>" +
+            '<div class="field-group">' +
+            '<label class="field-label" for="settings-experience-level">Experience level</label>' +
+            '<select id="settings-experience-level" class="input">' +
+            '<option value="">Any level</option>' +
+            '<option value="Fresher">Fresher</option>' +
+            '<option value="0-1">0-1</option>' +
+            '<option value="1-3">1-3</option>' +
+            '<option value="3-5">3-5</option>' +
+            "</select>" +
+            "</div>" +
+            '<div class="field-group">' +
+            '<label class="field-label" for="settings-skills">Skills</label>' +
+            '<input id="settings-skills" class="input" type="text" placeholder="e.g. &quot;Java, React, SQL&quot;"/>' +
+            '<div class="field-helper">Comma-separated. Used to detect overlap with job-required skills.</div>' +
+            "</div>" +
+            '<div class="field-group">' +
+            '<label class="field-label" for="min-match-score">Minimum match score</label>' +
+            '<input id="min-match-score" class="input" type="range" min="0" max="100" value="40"/>' +
+            '<div class="field-helper">Only jobs with a score above this threshold will be shown when you enable the match toggle. Current: <span id="min-match-score-value">40</span>.</div>' +
+            "</div>" +
+            '<div class="button-row">' +
+            '<button class="btn btn-primary" type="button" data-action="save-preferences">Save preferences</button>' +
+            "</div>" +
+            "</article>";
+
+          applyPreferencesToForm();
+        } else if (normalized === "/dashboard") {
+          headingEl.textContent = "Dashboard";
+          subtitleEl.textContent =
+            "A calm overview of the roles Job Notification Tracker has found for you.";
+          renderDashboard();
+        } else if (normalized === "/saved") {
+          headingEl.textContent = "Saved";
+          subtitleEl.textContent =
+            "A dedicated space for roles you want to revisit calmly and deliberately.";
+          renderSaved();
+        } else if (normalized === "/digest") {
+          headingEl.textContent = "Digest";
+          subtitleEl.textContent =
+            "A 9AM summary designed for quick, confident review.";
+          renderDigest();
+        } else if (normalized === "/proof") {
+          headingEl.textContent = "Proof";
+          subtitleEl.textContent =
+            "A single place to collect artefacts that show Job Notification Tracker is working as intended.";
+          primaryWorkspace.innerHTML =
+            '<article class="card" aria-labelledby="proof-placeholder-title">' +
+            '<h2 id="proof-placeholder-title" class="card-title">Artifact collection</h2>' +
+            '<p class="card-subtitle">' +
+            "This section will be used to capture screenshots, logs, and links that prove the system is behaving correctly." +
+            "</p>" +
+            "</article>";
+        } else if (normalized === "/jt/07-test") {
+          headingEl.textContent = "Pre-Flight Checklist";
+          subtitleEl.textContent = "Verify system integrity before final shipment.";
+          renderTestChecklist();
+        } else if (normalized === "/jt/08-ship") {
+          headingEl.textContent = "Shipment";
+          subtitleEl.textContent = "Final deployment gateway.";
+          renderShip();
+        } else if (normalized === "/jt/proof") {
+          headingEl.textContent = "Final Submission";
+          subtitleEl.textContent = "Validate and package your project for final delivery.";
+          renderFinalProof();
+        } else {
+          normalized = "/";
+          headingEl.textContent = "Stop Missing The Right Jobs.";
+          subtitleEl.textContent =
+            "Precision-matched job discovery delivered daily at 9AM.";
+          primaryWorkspace.innerHTML = "";
+        }
+
+        setActiveLink(normalized);
+
+        var startTrackingButton = document.querySelector(
+          '[data-action="start-tracking"]'
+        );
+        if (startTrackingButton) {
+          startTrackingButton.addEventListener("click", function () {
+            navigate("/settings");
+          });
+        }
+      }
+
+      function navigate(path) {
+        try {
+          window.history.pushState({ path: path }, "", path);
+        } catch (e) {
+          // In environments where pushState is not available or disallowed (e.g. file://), fall back silently.
+        }
+        renderRoute(path);
+      }
+
+      function applyPreferencesToForm() {
+        if (!activePreferences) {
+          return;
+        }
+
+        var roleInput = document.getElementById("settings-role-keywords");
+        var locSelect = document.getElementById(
+          "settings-preferred-locations"
+        );
+        var modeRemote = document.getElementById("mode-remote");
+        var modeHybrid = document.getElementById("mode-hybrid");
+        var modeOnsite = document.getElementById("mode-onsite");
+        var expSelect = document.getElementById("settings-experience-level");
+        var skillsInput = document.getElementById("settings-skills");
+        var minSlider = document.getElementById("min-match-score");
+        var minValue = document.getElementById("min-match-score-value");
+
+        if (roleInput) {
+          roleInput.value = (activePreferences.roleKeywords || []).join(", ");
+        }
+        if (locSelect && locSelect.options) {
+          var preferred = activePreferences.preferredLocations || [];
+          Array.prototype.forEach.call(locSelect.options, function (opt) {
+            opt.selected = preferred.indexOf(opt.value) !== -1;
+          });
+        }
+        if (modeRemote || modeHybrid || modeOnsite) {
+          var modes = activePreferences.preferredModes || [];
+          if (modeRemote) modeRemote.checked = modes.indexOf("Remote") !== -1;
+          if (modeHybrid) modeHybrid.checked = modes.indexOf("Hybrid") !== -1;
+          if (modeOnsite) modeOnsite.checked = modes.indexOf("Onsite") !== -1;
+        }
+        if (expSelect) {
+          expSelect.value = activePreferences.experienceLevel || "";
+        }
+        if (skillsInput) {
+          skillsInput.value = (activePreferences.skills || []).join(", ");
+        }
+        if (minSlider) {
+          var val = activePreferences.minMatchScore || 40;
+          minSlider.value = String(val);
+          if (minValue) {
+            minValue.textContent = String(val);
+          }
+        }
+      }
+
+      function readPreferencesFromForm() {
+        var roleInput = document.getElementById("settings-role-keywords");
+        var locSelect = document.getElementById(
+          "settings-preferred-locations"
+        );
+        var modeRemote = document.getElementById("mode-remote");
+        var modeHybrid = document.getElementById("mode-hybrid");
+        var modeOnsite = document.getElementById("mode-onsite");
+        var expSelect = document.getElementById("settings-experience-level");
+        var skillsInput = document.getElementById("settings-skills");
+        var minSlider = document.getElementById("min-match-score");
+
+        var roleKeywords = cleanArrayFromCommaString(
+          roleInput ? roleInput.value : ""
+        );
+        var preferredLocations = [];
+        if (locSelect && locSelect.options) {
+          Array.prototype.forEach.call(locSelect.options, function (opt) {
+            if (opt.selected) {
+              preferredLocations.push(opt.value);
+            }
+          });
+        }
+        var preferredModes = [];
+        if (modeRemote && modeRemote.checked) preferredModes.push("Remote");
+        if (modeHybrid && modeHybrid.checked) preferredModes.push("Hybrid");
+        if (modeOnsite && modeOnsite.checked) preferredModes.push("Onsite");
+
+        var experienceLevel = expSelect ? expSelect.value : "";
+
+        var skills = cleanArrayFromCommaString(
+          skillsInput ? skillsInput.value : ""
+        );
+
+        var minMatchScore = 40;
+        if (minSlider) {
+          var parsed = parseInt(minSlider.value, 10);
+          if (!isNaN(parsed)) {
+            minMatchScore = parsed;
+          }
+        }
+
+        return {
+          roleKeywords: roleKeywords,
+          preferredLocations: preferredLocations,
+          preferredModes: preferredModes,
+          experienceLevel: experienceLevel,
+          skills: skills,
+          minMatchScore: minMatchScore,
+        };
+      }
+
+      function openModalForJob(jobId) {
+        if (!modalBackdrop || !modalTitle || !modalBody || !modalSubtitle) {
+          return;
+        }
+        var job = JOB_DATA.find(function (j) {
+          return j.id === jobId;
+        });
+        if (!job) return;
+
+        modalTitle.textContent = job.title;
+        modalSubtitle.textContent = job.company + " · " + job.location + " · " + job.mode;
+
+        var descriptionHtml = job.description
+          .split("\n")
+          .map(function (line) {
+            return "<p>" + line + "</p>";
+          })
+          .join("");
+
+        var skillsHtml = job.skills
+          .map(function (skill) {
+            return '<span class="skill-pill">' + skill + "</span>";
+          })
+          .join("");
+
+        modalBody.innerHTML =
+          descriptionHtml +
+          '<div class="skills-list" aria-label="Required skills">' +
+          skillsHtml +
+          "</div>";
+
+        modalBackdrop.hidden = false;
+      }
+
+      function closeModal() {
+        if (!modalBackdrop) return;
+        modalBackdrop.hidden = true;
+      }
+
+      if (modalBackdrop && modalClose) {
+        modalBackdrop.addEventListener("click", function (event) {
+          if (event.target === modalBackdrop) {
+            closeModal();
+          }
+        });
+        modalClose.addEventListener("click", function () {
+          closeModal();
+        });
+      }
+
+      if (primaryWorkspace) {
+        primaryWorkspace.addEventListener("click", function (event) {
+          var target = event.target;
+          if (!target) return;
+
+          var action = target.getAttribute("data-action");
+          if (!action) return;
+
+          var jobIdAttr = target.getAttribute("data-job-id");
+          var jobId = jobIdAttr ? parseInt(jobIdAttr, 10) : NaN;
+
+          if (action === "view" && !isNaN(jobId)) {
+            openModalForJob(jobId);
+          } else if (action === "status-change" && !isNaN(jobId)) {
+            // This event actually comes from 'change' event on select, handled below?
+            // No, select click doesn't trigger change. Select change triggers input/change.
+            // We need a separate listener for change events on status selects.
+          } else if (action === "apply" && !isNaN(jobId)) {
+            var job = JOB_DATA.find(function (j) {
+              return j.id === jobId;
+            });
+            if (job && job.applyUrl) {
+              window.open(job.applyUrl, "_blank", "noopener");
+            }
+          } else if (action === "save" && !isNaN(jobId)) {
+            var currentIds = getSavedJobIds();
+            var index = currentIds.indexOf(jobId);
+            if (index === -1) {
+              currentIds.push(jobId);
+            } else {
+              currentIds.splice(index, 1);
+            }
+            setSavedJobIds(currentIds);
+
+            var currentPath = normalizePath(window.location.pathname);
+            if (currentPath === "/dashboard") {
+              renderDashboard();
+            } else if (currentPath === "/saved") {
+              renderSaved();
+            }
+          } else if (action === "save-preferences") {
+            var prefs = readPreferencesFromForm();
+            savePreferencesToStorage(prefs);
+          } else if (action === "start-tracking") {
+            navigate("/settings");
+          } else if (action === "generate-digest") {
+            generateDigest();
+            renderDigest();
+          } else if (action === "copy-digest") {
+            copyDigestToClipboard();
+          } else if (action === "email-digest") {
+            createEmailDraft();
+          } else if (action === "reset-tests") {
+            if (confirm("Reset all test progress?")) {
+              resetTests();
+            }
+          } else if (action === "go-ship") {
+            navigate("/jt/08-ship");
+          }
+        });
+      }
+
+      if (primaryWorkspace) {
+        primaryWorkspace.addEventListener("input", function (event) {
+          var target = event.target;
+          if (!target) return;
+
+          var id = target.id;
+          if (id === "filter-keyword") {
+            filterState.keyword = target.value || "";
+            renderDashboard();
+          } else if (id === "filter-location") {
+            filterState.location = target.value || "";
+            renderDashboard();
+          } else if (id === "filter-mode") {
+            filterState.mode = target.value || "";
+            renderDashboard();
+          } else if (id === "filter-experience") {
+            filterState.experience = target.value || "";
+            renderDashboard();
+          } else if (id === "filter-source") {
+            filterState.source = target.value || "";
+            renderDashboard();
+          } else if (id === "filter-status") {
+            filterState.status = target.value || "";
+            renderDashboard();
+          } else if (id === "filter-sort") {
+            filterState.sort = target.value || "latest";
+            renderDashboard();
+          } else if (id === "filter-only-matches") {
+            filterState.showOnlyMatches = target.checked;
+            renderDashboard();
+          } else if (id === "min-match-score") {
+            var valueEl = document.getElementById("min-match-score-value");
+            if (valueEl) {
+              valueEl.textContent = String(target.value);
+            }
+          } else if (target.classList.contains("status-select")) {
+            var jId = parseInt(target.getAttribute("data-job-id"), 10);
+            if (!isNaN(jId)) {
+              updateJobStatus(jId, target.value);
+            }
+          }
+        });
+      }
+
+      if (navToggle && navLinksContainer) {
+        navToggle.addEventListener("click", function () {
+          navLinksContainer.classList.toggle("is-open");
+        });
+      }
+
+      navLinks.forEach(function (link) {
+        link.addEventListener("click", function (event) {
+          event.preventDefault();
+          var route = link.getAttribute("data-route");
+          if (
+            navLinksContainer &&
+            navLinksContainer.classList.contains("is-open")
+          ) {
+            navLinksContainer.classList.remove("is-open");
+          }
+          navigate(route);
+        });
+      });
+
+      window.addEventListener("popstate", function (event) {
+        var path =
+          (event.state && event.state.path) || window.location.pathname;
+        renderRoute(path);
+      });
+
+      loadPreferencesFromStorage();
+
+      var initialPath = normalizePath(window.location.pathname);
+      renderRoute(initialPath);
+    })();
+  </script>
+</body>
+
+</html>
